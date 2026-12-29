@@ -5,6 +5,11 @@
 Everyone is building more approval gates for AI agents. Muster proves the gates work,
 and spends human attention only where it helps.
 
+**[Try the live demo](https://muster-demo.onrender.com)**. Create a free workspace, then open
+*Demo*. Its data is made up and is cleared whenever the site restarts. If nobody has used it for
+a while, the first visit can take about a minute to load.
+The audience room and the record check are in this repository but not on that site yet.
+
 ```bash
 git clone https://github.com/AkshatGo/muster-hackathon && cd muster-hackathon
 uv venv && uv pip install -e ".[dev,mcp]"
