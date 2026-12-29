@@ -1,10 +1,10 @@
 const PHOTOS = {
-  signing: { sizes: [800, 1600], width: 1600, height: 1129 },
-  desk: { sizes: [600, 1200], width: 1200, height: 1152 },
-  returns: { sizes: [500, 1000], width: 1000, height: 1200 },
+  cart: { sizes: [750, 1500], width: 1500, height: 1240 },
+  vendor: { sizes: [500, 1000], width: 1000, height: 1331 },
+  fabric: { sizes: [500, 1000], width: 1000, height: 1332 },
 };
 
-/** Photos by EqualStock on Unsplash, credited in the footer. */
+/** Street and shop photos from Unsplash. Each photographer is credited in the footer. */
 export function Photo({
   name,
   alt,

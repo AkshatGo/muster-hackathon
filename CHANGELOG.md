@@ -13,6 +13,10 @@
   without Muster. See [docs/shield.md](docs/shield.md).
 - **The website** (`web/`): a home page whose six calls are real answers from the gate, sign
   up, sign in, and a workspace to sign plans, answer cards, plant drills and manage keys.
+- **3D scenes on the home page** (`web/scenes`, drawn with three.js): the gate's six real
+  answers as parcels on a conveyor, and a model that acts out each step of "How it works".
+  They pause off screen, show a still picture when motion is turned off, and fall back to a
+  photo without WebGL.
 - JSON calls behind it: `/v1/site`, `/v1/signup`, `/v1/session`, `/v1/shield/flags`, a list
   of live keys, sample data for an empty workspace, and `hash_to_sign` on a draft plan, so a
   signature covers exactly what was on screen.

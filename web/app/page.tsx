@@ -4,31 +4,14 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Footer } from "@/components/Footer";
+import { GateScene } from "@/components/GateScene";
 import { Header, useSite } from "@/components/Header";
 import { LiveCheck } from "@/components/LiveCheck";
 import { Photo } from "@/components/Photo";
+import { PlanSteps } from "@/components/PlanSteps";
 import { Verdict } from "@/components/Verdict";
 import { api, type ApiError, type Flags, type Site } from "@/lib/api";
 import { when } from "@/lib/calls";
-
-const STEPS = [
-  {
-    name: "Muster builds the plan",
-    text: "It lists what is really owed from your own records, never from a message.",
-  },
-  {
-    name: "A person signs it once",
-    text: "One signature covers every line. Change a line and the signature breaks.",
-  },
-  {
-    name: "Every call is checked",
-    text: "Each refund, email or restock is compared with the plan before it runs.",
-  },
-  {
-    name: "Every answer is written down",
-    text: "Entries are chained together, so a changed or missing one shows.",
-  },
-];
 
 function Start({ site }: { site: Site | null }) {
   if (site?.signed_in) {
@@ -78,12 +61,7 @@ export default function Home() {
               </Link>
             </div>
           </div>
-          <Photo
-            name="signing"
-            alt="A warehouse worker signing a returns register at a table."
-            sizes="(min-width: 960px) 58vw, 100vw"
-            first
-          />
+          <GateScene data={data} />
         </section>
 
         <section className="live">
@@ -118,23 +96,23 @@ export default function Home() {
           </p>
         </section>
 
-        <section className="how" id="how">
+        <section className="owed">
           <Photo
-            name="desk"
-            alt="A returns clerk checking an order on a computer."
+            name="vendor"
+            alt="A stallholder with a grey beard setting out boxed goods at a street market."
             sizes="(min-width: 960px) 42vw, 100vw"
           />
           <div>
-            <h2>How it works</h2>
-            <ol>
-              {STEPS.map((step) => (
-                <li key={step.name}>
-                  <h3>{step.name}</h3>
-                  <p>{step.text}</p>
-                </li>
-              ))}
-            </ol>
+            <h2>A refund starts with goods that came back</h2>
+            <p>
+              Muster reads what your shop really received and puts only that on the plan. A message
+              can ask for more, but it can’t add a line.
+            </p>
           </div>
+        </section>
+
+        <section className="how" id="how">
+          <PlanSteps />
         </section>
 
         <section className="last">
@@ -149,8 +127,8 @@ export default function Home() {
             </Link>
           </div>
           <Photo
-            name="returns"
-            alt="A returns clerk at her desk in a busy warehouse."
+            name="cart"
+            alt="A man pushing a cart stacked with cartons through traffic in Jaipur."
             sizes="(min-width: 960px) 45vw, 100vw"
           />
         </section>

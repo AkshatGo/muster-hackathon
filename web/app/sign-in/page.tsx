@@ -33,7 +33,11 @@ export default function SignIn() {
   }
 
   return (
-    <AuthPage site={site} photo="desk" alt="A returns clerk working at a computer in a warehouse.">
+    <AuthPage
+      site={site}
+      photo="cart"
+      alt="A man pushing a cart stacked with cartons through traffic in Jaipur."
+    >
       <h1>Sign in</h1>
       <form onSubmit={submit}>
         <div className="field">

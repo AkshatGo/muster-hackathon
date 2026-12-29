@@ -1,4 +1,4 @@
-/* Colours come from the returns floor in the photos: crate blue, uniform blue and a little
+/* Colours come from a returns floor: crate blue, uniform blue and a little
    cardboard. Green, amber and red only ever mean allow, ask and block. */
 :root {
   --ink: #111a3d;
@@ -376,6 +376,25 @@ thead td {
   object-fit: cover;
 }
 
+/* 3D scenes. The canvas fades in over its panel once the first frame is drawn. */
+.moving {
+  position: relative;
+  overflow: hidden;
+  background: #dfe7fb;
+}
+.moving canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: appear 0.6s ease-out;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Sign in and create a workspace */
 .auth {
   display: grid;
@@ -420,11 +439,11 @@ thead td {
     width: 100%;
     height: 100vh;
   }
-  .auth .photo-desk {
-    object-position: 38% 50%;
+  .auth .photo-cart {
+    object-position: 40% 50%;
   }
-  .auth .photo-returns {
-    object-position: 62% 50%;
+  .auth .photo-fabric {
+    object-position: 30% 50%;
   }
   .auth .top {
     padding-inline: 48px;

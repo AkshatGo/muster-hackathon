@@ -42,7 +42,11 @@ export default function CreateWorkspace() {
   }
 
   return (
-    <AuthPage site={site} photo="returns" alt="A returns clerk at her desk in a busy warehouse.">
+    <AuthPage
+      site={site}
+      photo="fabric"
+      alt="A shopper looking closely at a printed cloth on a market rail."
+    >
       {made ? (
         <>
           <h1>{made.workspace_name} is ready</h1>

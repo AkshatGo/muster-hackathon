@@ -1,4 +1,4 @@
-/* The photo runs to the edge of the window; the words keep to the page's margin. */
+/* The scene runs to the edge of the window; the words keep to the page's margin. */
 .hero {
   display: grid;
   gap: 36px;
@@ -19,11 +19,69 @@
   color: var(--quiet);
   font-size: clamp(18px, 1.4vw, 20px);
 }
-.hero .photo {
+.hero > .gate-scene {
+  position: relative;
+  padding: 0;
+}
+.gate-scene .moving,
+.gate-scene .photo {
+  display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 4 / 3;
-  object-position: 30% 50%;
+  aspect-ratio: 10 / 9;
+}
+.gate-caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px var(--gutter) 16px;
+}
+.gate-scene > .photo + .gate-caption {
+  display: none;
+}
+.hero .gate-caption p {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 17px;
+}
+.motion-switch {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--blue-deep);
+  font-size: 16px;
+  font-weight: 550;
+}
+.motion-switch:hover {
+  background: #fff;
+}
+@media (max-width: 479px) {
+  .hero .gate-caption p {
+    gap: 10px;
+    padding-inline: 12px;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .gate-caption {
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-switch {
+    display: none;
+  }
 }
 @media (min-width: 960px) {
   .hero {
@@ -34,10 +92,14 @@
   .hero > div {
     padding-right: 0;
   }
-  .hero .photo {
+  .gate-scene .moving,
+  .gate-scene .photo {
     height: min(640px, calc(100vh - 130px));
     aspect-ratio: auto;
     border-radius: 14px 0 0 14px;
+  }
+  .gate-caption {
+    padding-left: 24px;
   }
 }
 
@@ -46,6 +108,7 @@
   padding: clamp(64px, 8vw, 112px) var(--gutter);
 }
 .live h2,
+.owed h2,
 .how h2,
 .last h2 {
   font-size: clamp(30px, 3.2vw, 44px);
@@ -173,29 +236,68 @@
   }
 }
 
+.owed {
+  display: grid;
+  gap: 32px clamp(40px, 7vw, 104px);
+  align-items: center;
+  padding: 0 var(--gutter) clamp(64px, 8vw, 112px);
+}
+.owed .photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 4;
+  border-radius: 14px;
+  object-position: 50% 28%;
+}
+.owed h2 {
+  max-width: 16ch;
+}
+.owed p {
+  max-width: 44ch;
+  margin-top: 18px;
+  color: var(--quiet);
+  font-size: 19px;
+}
+
 .how {
   display: grid;
-  gap: 40px clamp(40px, 7vw, 104px);
+  gap: 32px clamp(40px, 7vw, 104px);
   align-items: center;
   background: var(--wash);
 }
-.how .photo {
+.plan-scene .moving,
+.plan-scene .photo {
+  display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 1;
   border-radius: 14px;
 }
 .how ol {
-  margin-top: 28px;
+  margin: 24px 0 0 -20px;
   counter-reset: step;
 }
 .how li {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  padding: 18px 0;
   counter-increment: step;
 }
-.how li::before {
+.how li button {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  width: 100%;
+  padding: 18px 20px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  text-align: left;
+  transition: background-color 0.2s;
+}
+.how li button:hover {
+  background: #eaf0fd;
+}
+.how li button[aria-current] {
+  background: var(--uniform);
+}
+.how li button::before {
   content: counter(step);
   grid-row: 1 / 3;
   color: var(--blue);
@@ -203,18 +305,20 @@
   font-weight: 650;
   line-height: 1.2;
 }
-.how li + li {
-  border-top: 1px solid var(--line);
-}
-.how h3 {
+.how strong {
   font-size: 20px;
+  font-weight: 650;
+  line-height: 1.25;
 }
-.how li p {
+.how li span {
   max-width: 48ch;
   margin-top: 4px;
   color: var(--quiet);
 }
 @media (min-width: 960px) {
+  .owed {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+  }
   .how {
     grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
   }
@@ -236,8 +340,8 @@
 }
 .last .photo {
   width: 100%;
-  height: 300px;
-  object-position: 50% 32%;
+  height: 320px;
+  object-position: 45% 35%;
 }
 .last :focus-visible {
   outline-color: #fff;

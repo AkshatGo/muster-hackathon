@@ -58,6 +58,13 @@ All times are India time, taken from the commits in that repository.
 The first commit here is a copy of that code as it stood at the end of 28 December
 (commit `ad1bfe6` in the earlier repository).
 
+| Built on 29 December 2026 | When |
+|---|---|
+| 3D scenes and new photos on the home page, made in the earlier repository (commit `917e293`) and copied here in the second commit | 29 December, 01:29 |
+
+Everything after the second commit was built in this repository, and each commit's date is
+when it was really made.
+
 ---
 
 ## The idea, in five parts

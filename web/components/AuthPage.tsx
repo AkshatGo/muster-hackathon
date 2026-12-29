@@ -13,7 +13,7 @@ export function AuthPage({
   children,
 }: {
   site: Site | null;
-  photo: "desk" | "returns";
+  photo: "cart" | "fabric";
   alt: string;
   children: ReactNode;
 }) {
