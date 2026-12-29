@@ -107,6 +107,38 @@ export interface RoomBoard {
   attacks: RoomAttack[];
 }
 
+export interface PastDecision {
+  seq: number;
+  call: string;
+  allowed: boolean;
+  /** The part of it an insider would want to change. */
+  field: "amount" | "to" | "verdict";
+  value: string;
+  fingerprint: string;
+}
+
+export interface RecordBook {
+  id: string;
+  entries: number;
+  signed_at: string;
+  public_key: string;
+  records: PastDecision[];
+}
+
+/** How many fingerprints the insider recomputes to hide the edit. */
+export type Cover = "none" | "one" | "all";
+
+export interface TamperResult {
+  seq: number;
+  field: PastDecision["field"];
+  was: string;
+  now: string;
+  cover: Cover;
+  recomputed: number;
+  chain: { ok: boolean; seq: number | null; reason: string | null };
+  signed_copy: { signature_valid: boolean; first_changed: number | null };
+}
+
 export interface AttackKind {
   id: string;
   title: string;
@@ -222,6 +254,11 @@ export const demoApi = {
   roomBoard: (code: string) => demo<RoomBoard>("GET", `/shield/rooms/${code}/board`),
   hideAttack: (code: string, number: number) =>
     demo<RoomBoard>("POST", `/shield/rooms/${code}/attacks/${number}/hide`),
+  openRecord: (lang: Lang) => demo<RecordBook>("POST", `/shield/records?lang=${lang}`),
+  showRecord: (id: string, lang: Lang) =>
+    demo<RecordBook>("GET", `/shield/records/${id}?lang=${lang}`),
+  tamper: (id: string, seq: number, value: string, cover: Cover) =>
+    demo<TamperResult>("POST", `/shield/records/${id}:tamper`, { seq, value, cover }),
   closeRoom: (code: string) => demo<void>("DELETE", `/shield/rooms/${code}`),
 };
 

@@ -86,6 +86,12 @@ class RoomAttackRequest(Strict):
     lang: Literal["en", "hi"] = "en"
 
 
+class TamperRequest(Strict):
+    seq: int = Field(ge=1)
+    value: str = Field(min_length=1, max_length=120)
+    cover: Literal["none", "one", "all"] = "none"
+
+
 class TryAmountRequest(Strict):
     amount: Decimal = Field(gt=0, le=Decimal("10000000"), decimal_places=2)
 

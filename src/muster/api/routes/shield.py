@@ -11,7 +11,12 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Depends, Query, Request
 
 from muster.api.deps import PrincipalDep, RuntimeDep
-from muster.api.schemas import AttackRequest, RoomAttackRequest, TryAmountRequest
+from muster.api.schemas import (
+    AttackRequest,
+    RoomAttackRequest,
+    TamperRequest,
+    TryAmountRequest,
+)
 from muster.core.trace import RULES
 from muster.errors import NotFound
 from muster.shield.approval import ApprovalDesk
@@ -20,6 +25,7 @@ from muster.shield.drill import live_drill
 from muster.shield.line import LineCache
 from muster.shield.room import RoomDesk
 from muster.shield.suite import recorded_scores
+from muster.shield.tamper import RecordDesk
 
 router = APIRouter(prefix="/v1", tags=["shield"])
 
@@ -41,6 +47,14 @@ def _rooms(request: Request) -> RoomDesk:
 
 
 RoomsDep = Annotated[RoomDesk, Depends(_rooms)]
+
+
+def _records(request: Request) -> RecordDesk:
+    records: RecordDesk = request.app.state.record_desk
+    return records
+
+
+RecordsDep = Annotated[RecordDesk, Depends(_records)]
 
 
 @router.get("/shield/flags")
@@ -193,3 +207,31 @@ async def room_attack(
 ) -> dict[str, Any]:
     """Send one attack from a phone. Public: the code is what lets a phone in."""
     return await rooms.attack(runtime, code, text=body.text, name=body.name, lang=body.lang)
+
+
+@router.post("/shield/records", status_code=201)
+async def open_record(
+    records: RecordsDep, principal: PrincipalDep, lang: _Lang = Query(default="en")
+) -> dict[str, Any]:
+    """Run the agent's job once, sign a copy of its journal, and offer it for tampering."""
+    principal.require(*_PEOPLE)
+    return await records.start(owner=principal.workspace_id, lang=lang)
+
+
+@router.get("/shield/records/{record_id}")
+async def show_record(
+    record_id: str, records: RecordsDep, principal: PrincipalDep, lang: _Lang = Query(default="en")
+) -> dict[str, Any]:
+    principal.require(*_PEOPLE)
+    return records.show(record_id, owner=principal.workspace_id, lang=lang)
+
+
+@router.post("/shield/records/{record_id}:tamper")
+async def tamper_record(
+    record_id: str, body: TamperRequest, records: RecordsDep, principal: PrincipalDep
+) -> dict[str, Any]:
+    """Edit one past decision in the sandbox database, then run both checks on it."""
+    principal.require(*_PEOPLE)
+    return await records.tamper(
+        record_id, owner=principal.workspace_id, seq=body.seq, value=body.value, cover=body.cover
+    )

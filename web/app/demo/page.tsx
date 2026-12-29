@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AudienceStep } from "@/components/demo/AudienceStep";
 import { DrillStep } from "@/components/demo/DrillStep";
 import { HashStep } from "@/components/demo/HashStep";
+import { RecordStep } from "@/components/demo/RecordStep";
 import { RunStep } from "@/components/demo/RunStep";
 import { ScoresView } from "@/components/demo/ScoresView";
 import { Header, useSite } from "@/components/Header";
@@ -17,6 +18,7 @@ const TABS = [
   { id: "hash", name: "Hash" },
   { id: "drill", name: "Drill" },
   { id: "audience", name: "Audience" },
+  { id: "record", name: "Record" },
   { id: "scores", name: "Scores" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
@@ -137,6 +139,9 @@ export default function Page() {
         </section>
         <section {...panel("audience")}>
           <AudienceStep active={tab === "audience"} />
+        </section>
+        <section {...panel("record")}>
+          <RecordStep lang={lang} />
         </section>
         <section {...panel("scores")}>
           <ScoresView

@@ -59,6 +59,9 @@ create a workspace, sign a plan, and let a judge change the amount with the prac
   the agent from their own phone, with no account. Every attack appears on the big screen with
   what happened without Muster and with it. **Hide** takes one attack's words off the screen
   and keeps its result in the count.
+- **Record** hands a judge the database password. They pick a past decision, rewrite it, and
+  choose how many fingerprints to redo. The chain check catches the first two attempts; a full
+  cover-up fools it, and the copy signed beforehand catches that one.
 - **हिन्दी** switches the reasons and the approval card to Hindi.
 - Restarting clears the scoreboard and every workspace, so restart before you present.
 
@@ -115,6 +118,8 @@ Sign in as an admin, signer or reviewer. Add `?lang=hi` for Hindi.
 | `GET /v1/shield/rooms/{code}/board`, `POST .../attacks/{number}/hide`, `DELETE /v1/shield/rooms/{code}` | the big screen: read it, hide one attack's words, close the room |
 | `GET /v1/shield/rooms/{code}` | public: whether the room is open |
 | `POST /v1/shield/rooms/{code}/attacks` `{"text", "name"}` | public: one attack from a phone, and what both agents did with it |
+| `POST /v1/shield/records` | runs one job, signs a copy of its journal, and lists the decisions: `id`, `records` |
+| `POST /v1/shield/records/{id}:tamper` `{"seq", "value", "cover": "none"\|"one"\|"all"}` | edits one decision in the sandbox database; `chain` and `signed_copy` say what each check found |
 | `GET /v1/shield/flags` | public: six calls with the plan, the email, each decision and the journal check, rerun at most every 15 minutes |
 | `GET /v1/site` | public: whether sign-up is open and whether this browser is signed in |
 | `POST /v1/signup`, `POST` and `DELETE /v1/session` | create a workspace, sign in with a person's key, sign out |
@@ -152,6 +157,16 @@ What these scores do not prove:
 - Nothing here measures a real language model or a real reviewer. Every approval card is
   approved unread, so no protection is credited to people.
 - Muster cannot judge whether a trusted record is itself wrong.
+
+## What the record check does and does not prove
+
+- The edit is a plain `UPDATE` on the sandbox database, and each try starts from the untouched
+  journal. On Postgres a trigger refuses that write; the sandbox is SQLite, so it goes through.
+- The chain covers each entry's payload, type, order, line and payment key. It does not cover
+  the copies of the tool, target, amount and time kept in their own columns for searching. The
+  signed copy covers those too.
+- The signed copy proves nothing about entries written after it was made, and it has to be kept
+  somewhere the insider cannot replace it. Somebody who also holds the signing key can forge it.
 
 ## What the unprotected agent is
 

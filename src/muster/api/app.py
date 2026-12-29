@@ -125,6 +125,7 @@ def create_app(*, settings: Settings | None = None, runtime: Runtime | None = No
                     await asyncio.wait_for(worker_task, timeout=10)
                 await worker.aclose()
             await app.state.approval_desk.aclose()
+            await app.state.record_desk.aclose()
             if runtime is None:
                 await built.aclose()
 
@@ -141,10 +142,12 @@ def create_app(*, settings: Settings | None = None, runtime: Runtime | None = No
     from muster.shield.approval import ApprovalDesk
     from muster.shield.line import LineCache
     from muster.shield.room import RoomDesk
+    from muster.shield.tamper import RecordDesk
 
     app.state.approval_desk = ApprovalDesk()
     app.state.line_cache = LineCache()
     app.state.room_desk = RoomDesk()
+    app.state.record_desk = RecordDesk()
 
     if settings.cors_origins:
         app.add_middleware(

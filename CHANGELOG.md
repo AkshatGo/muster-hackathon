@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Record check**: rewrite a past decision in the sandbox database, with or without redoing
+  its fingerprints, and see the hash chain or the signed copy name the record that changed.
 - **Audience room**: a QR code lets everyone watching attack the agent from their own phone,
   without an account, and one screen shows every attack with and without Muster.
 - **Risky-input tracking**: Muster remembers what the agent read (`INPUT_READ` in the

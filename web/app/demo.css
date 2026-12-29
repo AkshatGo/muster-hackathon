@@ -504,6 +504,7 @@
     background: var(--red-wash);
   }
   .wall .who {
+    padding: 0;
     display: flex;
     align-items: baseline;
     gap: 0.8em;
@@ -540,6 +541,86 @@
   }
   .wall .call {
     display: block;
+  }
+
+  /* Record: pick a past decision, forge it, and see which check notices */
+  .two.even {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .past-calls input,
+  .covers input {
+    accent-color: var(--blue);
+  }
+  .past-calls legend,
+  .covers legend {
+    padding: 0;
+    margin-bottom: 0.4em;
+    font-weight: 550;
+  }
+  .past-calls label {
+    display: grid;
+    grid-template-columns: auto 1.8em minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.5em;
+    padding: 0.35em 0;
+    border-bottom: 1px solid var(--line);
+    font-weight: 400;
+    cursor: pointer;
+  }
+  .past-calls label:has(:checked) {
+    font-weight: 600;
+  }
+  .past-calls .what {
+    overflow-wrap: anywhere;
+  }
+  .past-calls .ok {
+    color: var(--green);
+  }
+  .past-calls .no {
+    color: var(--red);
+  }
+  .past-calls .edited .what {
+    text-decoration: line-through;
+  }
+  .forge {
+    margin: 1.2em 0;
+  }
+  .covers {
+    margin-bottom: 1.3em;
+  }
+  .covers label {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6em;
+    padding: 0.2em 0;
+    font-weight: 400;
+    cursor: pointer;
+  }
+  .change p {
+    font-size: 1.3em;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .change del {
+    margin-right: 0.4em;
+    color: var(--quiet);
+    font-weight: 400;
+  }
+  .change ins {
+    color: var(--red);
+    text-decoration: none;
+  }
+  .change .asked {
+    font-size: 0.85em;
+    font-weight: 400;
+  }
+  .change h2,
+  .outcome h2 {
+    margin-bottom: 0.4em;
+    font-size: 1em;
+  }
+  .outcome.plainly {
+    background: var(--wash);
   }
 
   /* Scores */
@@ -645,7 +726,8 @@
     .act {
       text-align: left;
     }
-    .two {
+    .two,
+    .two.even {
       grid-template-columns: minmax(0, 1fr);
       gap: 1.6em;
     }
