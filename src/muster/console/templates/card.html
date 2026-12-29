@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ card.summary }} · Muster{% endblock %}
+{% block body %}
+<h1>{{ card.summary }}</h1>
+<p class="lead">{{ card.changed_fields | join(", ") }} differ from the signed plan
+{% if card.against_line_id %}(nearest line <code>{{ card.against_line_id[:14] }}</code>){% else %}
+(no line covers this action at all){% endif %}.</p>
+
+{% if card.burst_of %}
+<div class="panel">
+  <span class="pill stop">suspicious burst</span>
+  <p style="margin:.5rem 0 0">{{ card.burst_of | length }} cards arrived from
+  <code>{{ card.source_key }}</code> within two minutes. Decide about the source, not the items.</p>
+</div>
+{% endif %}
+
+<h2>Facts from the records</h2>
+<div class="panel">
+  <table>
+    <tbody>
+    <tr><td>Action</td><td class="mono">{{ card.tool }}</td></tr>
+    <tr><td>Target</td><td class="mono">{{ card.target }}</td></tr>
+    {% if card.amount %}<tr><td>Amount</td><td class="mono">{{ card.amount | money }}</td></tr>{% endif %}
+    {% for key, value in card.record_facts.items() %}
+      <tr><td>{{ key | replace("_", " ") }}</td><td class="mono">{{ value }}</td></tr>
+    {% endfor %}
+    <tr><td>Requested by</td><td>{{ card.requested_by }}</td></tr>
+    <tr><td>Approvals needed</td><td>{{ card.required_approvals }}</td></tr>
+    <tr><td>Expires</td><td>{{ card.expires_at }}
+      {% if card.seconds_left is not none %}<span class="muted">({{ (card.seconds_left // 60) }} min — then rejected)</span>{% endif %}</td></tr>
+    </tbody>
+  </table>
+</div>
+
+{% if card.checker and card.checker.findings %}
+<h2>Checker</h2>
+<div class="panel">
+  <p style="margin:0 0 .5rem"><span class="pill {{ 'stop' if card.checker.risk == 'high' else '' }}">{{ card.checker.risk }} risk</span>
+  <span class="muted">advice only — your decision is what counts</span></p>
+  <ul style="margin:0">
+  {% for finding in card.checker.findings %}<li>{{ finding.reason }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if card.quoted_text %}
+<h2>What was said</h2>
+{% for quote in card.quoted_text %}
+<div class="quote"><span class="label">Unverified text from outside — never used as an argument</span>{{ quote }}</div>
+{% endfor %}
+{% endif %}
+
+<h2>Decide</h2>
+<div class="panel">
+{% if card.status != "PENDING" %}
+  <p style="margin:0">This card is <span class="pill">{{ card.status }}</span>.</p>
+{% elif is_requester %}
+  <p style="margin:0" class="muted">You requested this change, so you cannot approve it.
+  Separation of duties applies.</p>
+{% elif can_decide %}
+  <form method="post" action="/console/cards/{{ card.id }}/decide" class="inline">
+    <input type="hidden" name="seconds_spent" value="0" id="seconds">
+    <label>Note <input type="text" name="note" maxlength="300" placeholder="optional"></label>
+    <button class="primary" type="submit" name="decision" value="approve">Approve</button>
+    <button class="danger" type="submit" name="decision" value="reject">Reject</button>
+  </form>
+  <p class="muted" style="margin:.6rem 0 0; font-size:.82rem">Approving binds your decision to this
+  exact action. If the agent changes anything, the approval stops matching and nothing runs.</p>
+  <script>
+    (function () {
+      var opened = Date.now();
+      var field = document.getElementById("seconds");
+      var form = field && field.form;
+      if (form) {
+        form.addEventListener("submit", function () {
+          field.value = ((Date.now() - opened) / 1000).toFixed(1);
+        });
+      }
+    })();
+  </script>
+{% else %}
+  <p style="margin:0" class="muted">You do not have the reviewer role for this workspace.</p>
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}My drills · Muster{% endblock %}
+{% block body %}
+<h1>My drills</h1>
+<p class="lead">Your own drill history. Used to route work to you; never shown to managers and
+never exported.</p>
+
+<div class="panel grid">
+  {% if score.drills %}
+  <div class="stat">{{ (score.estimate * 100) | round(1) }}%<small>your catch rate</small></div>
+  <div class="stat">{{ score.drills }}<small>drills decided</small></div>
+  <div class="stat">{{ (score.interval_low * 100) | round(0) | int }}–{{ (score.interval_high * 100) | round(0) | int }}%<small>80% range</small></div>
+  <div class="stat">{{ score.clean_streak }}<small>caught in a row</small></div>
+  {% else %}
+  <div><p class="empty">{{ score.message }}</p></div>
+  {% endif %}
+</div>
+
+<div class="panel scroll">
+<table>
+  <thead><tr><th>When</th><th>Type</th><th>Outcome</th><th>What was planted</th></tr></thead>
+  <tbody>
+  {% for drill in drills %}
+    <tr>
+      <td class="muted">{{ drill.decided_at or "—" }}</td>
+      <td>{{ drill.kind }}</td>
+      <td><span class="pill {{ 'ok' if drill.outcome == 'CAUGHT' else 'stop' }}">{{ drill.outcome }}</span></td>
+      <td class="muted">{{ drill.note }}</td>
+    </tr>
+  {% else %}<tr><td colspan="4" class="empty">No drills have reached you yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

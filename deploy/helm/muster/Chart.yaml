@@ -1,0 +1,14 @@
+apiVersion: v2
+name: muster
+description: >
+  Sign the plan once, enforce it line by line, prove the gates work with fire drills.
+  Installs the data plane (model plug, action plug, orchestrator workers) and, unless
+  disabled, the control plane console.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords: [ai-agents, human-in-the-loop, governance, mcp]
+home: https://github.com/AkshatGo/muster
+sources: [https://github.com/AkshatGo/muster]
+maintainers:
+  - name: Muster

@@ -1,0 +1,129 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "muster"
+version = "0.1.0"
+description = "Sign the plan once, enforce it line by line, prove the gates work with fire drills."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Muster" }]
+keywords = ["ai-agents", "human-in-the-loop", "mcp", "exactly-once", "governance"]
+classifiers = [
+  "Programming Language :: Python :: 3.12",
+  "Framework :: FastAPI",
+  "License :: OSI Approved :: Apache Software License",
+]
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "pydantic>=2.9",
+  "pydantic-settings>=2.6",
+  "sqlalchemy[asyncio]>=2.0.36",
+  "alembic>=1.14",
+  "asyncpg>=0.30",
+  "aiosqlite>=0.20",
+  "greenlet>=3.1",
+  "cryptography>=44",
+  "httpx>=0.27",
+  "redis>=5.2",
+  "jinja2>=3.1",
+  "python-multipart>=0.0.12",
+  "prometheus-client>=0.21",
+  "structlog>=24.4",
+  "typer>=0.15",
+  "rich>=13.9",
+]
+
+[project.optional-dependencies]
+litellm = ["litellm>=1.52"]
+mcp = ["mcp>=1.1"]
+otel = [
+  "opentelemetry-sdk>=1.28",
+  "opentelemetry-exporter-otlp-proto-http>=1.28",
+  "opentelemetry-instrumentation-fastapi>=0.49b0",
+]
+s3 = ["boto3>=1.35"]
+dev = [
+  "pytest>=8.3",
+  "pytest-asyncio>=0.24",
+  "pytest-cov>=6.0",
+  "hypothesis>=6.119",
+  "ruff>=0.8",
+  "mypy>=1.13",
+  "types-redis",
+  "anyio>=4.6",
+]
+
+[project.scripts]
+muster = "muster.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/AkshatGo/muster"
+Documentation = "https://github.com/AkshatGo/muster/tree/main/docs"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/muster"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+  "race: optionally use an empty PostgreSQL database and Redis",
+  "chaos: long-running crash/failover suites",
+  "integration: needs the API stack wired end to end",
+  "slow: excluded from the fast feedback loop",
+]
+filterwarnings = ["error::DeprecationWarning:muster.*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests", "packages/muster-sdk/src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "C4", "SIM", "RUF", "ASYNC", "S"]
+ignore = ["S101", "B008", "RUF012"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "B017", "ASYNC240"]
+# Drill planting, retry jitter and the evaluation harness all need a *reproducible*
+# pseudo-random sequence, which is the opposite of a cryptographic requirement. Where
+# unpredictability matters -- API keys, webhook secrets -- the code uses `secrets`.
+"src/muster/evaluation/**" = ["S311"]
+"src/muster/shield/**" = ["S311"]
+"src/muster/core/drills.py" = ["S311"]
+"src/muster/services/drills.py" = ["S311"]
+"src/muster/clock.py" = ["S311"]
+"src/muster/plugs/action.py" = ["S311"]
+"src/muster/worker/loops.py" = ["S311"]
+# The CLI is synchronous at heart: its async bodies exist to drive the async stack, and
+# reading a migration file or writing a report there is deliberate.
+"src/muster/cli.py" = ["ASYNC240"]
+# A tool adapter takes an explicit timeout because the caller, not the adapter, decides
+# how long a downstream may hold a gate open.
+"src/muster/plugs/tools.py" = ["ASYNC109"]
+
+[tool.mypy]
+python_version = "3.12"
+packages = ["muster"]
+mypy_path = "src"
+strict = true
+warn_unreachable = true
+disallow_untyped_decorators = false
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = [
+    "litellm.*",
+    "mcp.*",
+    "redis.*",
+    "prometheus_client.*",
+    "boto3.*",
+    "opentelemetry.*",
+]
+ignore_missing_imports = true

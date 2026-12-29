@@ -1,0 +1,105 @@
+# Values for a hybrid deployment: the data plane runs in the customer's cloud, holds
+# every credential, and is the only thing that can reach a tool.
+
+image:
+  repository: ghcr.io/akshatgo/muster
+  tag: ""          # defaults to the chart's appVersion
+  pullPolicy: IfNotPresent
+
+api:
+  replicaCount: 3  # the data plane is stateless, so replicas scale freely
+  port: 8080
+  resources:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { cpu: "2", memory: 2Gi }
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 20
+    targetCPUUtilizationPercentage: 60
+
+worker:
+  # One writer per work order is enforced by a lease, so several worker replicas are
+  # safe; they divide the work rather than duplicating it.
+  replicaCount: 2
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { cpu: "1", memory: 1Gi }
+
+config:
+  environment: production
+  logJson: true
+  logLevel: INFO
+  consoleEnabled: false   # the console is part of the control plane
+  docsEnabled: false      # do not publish the schema in production
+  drillsEnabled: true
+  drillRate: "0.015"
+  cardTtl: PT30M
+  twoApproverThreshold: "25000.00"
+  loadedWagePerHour: "65.00"
+  breakerIdleCycles: 4
+  modelProvider: litellm
+  otelExporterEndpoint: ""
+
+database:
+  # Supply a connection string, or point at a secret that already holds one.
+  existingSecret: ""
+  existingSecretKey: url
+  url: ""
+  poolSize: 10
+
+redis:
+  url: redis://muster-redis:6379/0
+
+secrets:
+  # In production these come from a KMS-backed store via an external-secrets operator.
+  # The chart refuses to render placeholder values when environment is production.
+  existingSecret: ""
+  secretKey: ""
+  webhookSigningKey: ""
+  exportSigningKey: ""
+  modelUpstreamApiKey: ""
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}   # e.g. an IAM role for the KMS-backed secret store
+
+networkPolicy:
+  # The policy that makes the trust boundary real: agents may reach Muster, and only
+  # Muster may reach the downstream tools.
+  enabled: true
+  allowedAgentNamespaces: [agents]
+  toolEgressCidrs: []          # e.g. the payment provider's published ranges
+  allowDnsEgress: true
+
+ingress:
+  enabled: false
+  className: nginx
+  host: muster.example.com
+  tls: true
+  annotations: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  fsGroup: 10001
+  seccompProfile: { type: RuntimeDefault }
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: { drop: ["ALL"] }
+
+migrations:
+  # Runs as a pre-install/pre-upgrade hook. Partitioning (0003) is intentionally
+  # separate: review it before running it on a large journal.
+  enabled: true
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 2
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

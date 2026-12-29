@@ -1,0 +1,74 @@
+name: security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekly, because a dependency becomes vulnerable long after it is merged.
+    - cron: "0 6 * * 1"
+
+env:
+  PYTHON_VERSION: "3.12"
+  UV_VERSION: "0.13.13"
+
+jobs:
+  dependencies:
+    name: dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2  # no floating major tag is published
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv python install ${{ env.PYTHON_VERSION }}
+      - name: known vulnerabilities in the locked dependency tree
+        # Audits the lockfile rather than whatever resolved today, so a finding is
+        # reproducible and the fix is a committed change to uv.lock.
+        run: |
+          uv export --locked --format requirements-txt --no-hashes \
+            --no-emit-project -o requirements-audit.txt
+          uvx --from pip-audit pip-audit --strict --no-deps --disable-pip \
+            --requirement requirements-audit.txt
+
+  secrets:
+    name: secret scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read  # Gitleaks lists the commits in the pull request.
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  image:
+    name: image scan
+    # Rebuilt from scratch, not pulled: the point of the weekly run is to catch a
+    # base-image CVE that appeared after the last release, and a cached layer would
+    # hide exactly that.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/Dockerfile
+          push: false
+          load: true
+          tags: muster:scan
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: muster:scan
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          # Unfixed findings are not actionable here; everything else is, because the
+          # runtime stage applies the distribution's security updates at build time.
+          ignore-unfixed: true
+          scanners: vuln

@@ -1,0 +1,36 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.env
+*.db
+*.sqlite3
+muster-export.json
+eval-report.json
+node_modules/
+/setup.bat
+/launch.bat
+
+# Terraform working directories hold provider binaries, which are hundreds of
+# megabytes and are downloaded by `terraform init` rather than committed.
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!example.tfvars
+
+# The demo frontend: built by `make web`, and inside the Docker image.
+web/.next/
+web/out/
+web/next-env.d.ts
+*.tsbuildinfo

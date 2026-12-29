@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Overview · Muster{% endblock %}
+{% block body %}
+<h1>Overview</h1>
+<p class="lead">Decisions waiting for you, plans waiting for a signature, and how the checks
+are doing.</p>
+
+{% if capped %}
+<div class="panel"><span class="pill warn">cap in force</span> {{ capped.reason }}</div>
+{% endif %}
+
+<h2>Cards waiting ({{ cards | length }})</h2>
+<div class="panel scroll">
+  {% if cards %}
+  <table>
+    <thead><tr><th>Difference</th><th>Amount</th><th>Approvals</th><th>Expires in</th><th></th></tr></thead>
+    <tbody>
+    {% for card in cards %}
+      <tr>
+        <td>{{ card.summary }}</td>
+        <td class="mono">{% if card.amount %}{{ card.amount | money }}{% else %}&mdash;{% endif %}</td>
+        <td>{{ card.approvals | length }}/{{ card.required_approvals }}</td>
+        <td>{% if card.seconds_left is not none %}{{ (card.seconds_left // 60) }} min{% else %}&mdash;{% endif %}</td>
+        <td><a href="/console/cards/{{ card.id }}">Review</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty">Nothing waiting. Unanswered cards expire as rejections.</p>{% endif %}
+</div>
+
+<h2>Plans to sign ({{ drafts | length }})</h2>
+<div class="panel scroll">
+  {% if drafts %}
+  <table>
+    <thead><tr><th>Work order</th><th>Task type</th><th>Lines</th><th>Source</th><th></th></tr></thead>
+    <tbody>
+    {% for wo in drafts %}
+      <tr>
+        <td class="mono">{{ wo.id }}</td>
+        <td>{{ wo.task_type }}</td>
+        <td>{{ wo.lines | length }}</td>
+        <td class="muted">{{ wo.source_query }}</td>
+        <td><a href="/console/work-orders/{{ wo.id }}">{% if can_sign %}Review and sign{% else %}View{% endif %}</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty">No drafts. Work orders are built from trusted records.</p>{% endif %}
+</div>
+
+<h2>Running ({{ signed | length }})</h2>
+<div class="panel scroll">
+  {% if signed %}
+  <table>
+    <thead><tr><th>Work order</th><th>Signed by</th><th>Lines left</th><th>Expires</th></tr></thead>
+    <tbody>
+    {% for wo in signed %}
+      {% set left = wo.lines | selectattr("uses_left") | list | length %}
+      <tr>
+        <td><a class="mono" href="/console/work-orders/{{ wo.id }}">{{ wo.id }}</a></td>
+        <td>{{ wo.signed_by }}</td>
+        <td>{{ left }} of {{ wo.lines | length }}</td>
+        <td class="muted">{{ wo.expires_at or "—" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty">Nothing signed is currently open.</p>{% endif %}
+</div>
+
+<h2>Catch rates</h2>
+<div class="grid">
+  {% for check in board.checks %}
+  <div class="panel">
+    <div class="stat">{{ (check.estimate * 100) | round(0) | int }}%
+      <small>{{ check.subject }} · {{ check.drills }} drills
+        {% if not check.actionable %}(below the {{ board.minimum_drills_before_acting }} needed to act){% endif %}
+      </small>
+    </div>
+    <div class="bar"><span style="width: {{ (check.estimate * 100) | round(0) | int }}%"></span></div>
+    <p class="muted" style="margin:.4rem 0 0; font-size:.8rem">
+      80% range {{ (check.interval_low * 100) | round(0) | int }}–{{ (check.interval_high * 100) | round(0) | int }}%
+    </p>
+  </div>
+  {% else %}
+  <div class="panel"><p class="empty">No drills have been resolved yet.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

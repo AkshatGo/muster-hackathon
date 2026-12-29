@@ -1,0 +1,89 @@
+{{- if .Values.networkPolicy.enabled }}
+# The trust boundary, enforced by the cluster rather than by convention.
+#
+# Agents may reach Muster. Muster may reach its database, its cache and the downstream
+# tools. Agents may not reach the tools at all -- which is what makes a hijacked agent
+# unable to bypass the gates even with a stolen prompt.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "muster.fullname" . }}-api
+  labels: {{- include "muster.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "muster.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: api
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        {{- range .Values.networkPolicy.allowedAgentNamespaces }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ . }}
+        {{- end }}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.api.port }}
+  egress:
+    {{- if .Values.networkPolicy.allowDnsEgress }}
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    {{- end }}
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: muster
+    {{- with .Values.networkPolicy.toolEgressCidrs }}
+    - to:
+        {{- range . }}
+        - ipBlock:
+            cidr: {{ . }}
+        {{- end }}
+      ports:
+        - protocol: TCP
+          port: 443
+    {{- end }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "muster.fullname" . }}-deny-agent-tool-egress
+  labels: {{- include "muster.labels" . | nindent 4 }}
+  annotations:
+    muster.dev/intent: >
+      Applied in the agents' namespace by the platform team. Kept here so the control it
+      depends on is version-controlled next to the service that relies on it.
+spec:
+  podSelector:
+    matchLabels:
+      muster.dev/agent: "true"
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: muster
+      ports:
+        - protocol: TCP
+          port: {{ .Values.api.port }}
+    {{- if .Values.networkPolicy.allowDnsEgress }}
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+    {{- end }}
+{{- end }}

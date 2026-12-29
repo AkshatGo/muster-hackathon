@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Muster{% endblock %}</title>
+<style>
+  :root {
+    --ink: #11161c; --muted: #5b6672; --line: #dfe4ea; --bg: #f7f8fa;
+    --card: #ffffff; --ok: #0f7b4f; --warn: #a8600a; --stop: #a3242a; --accent: #1f4f8f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #e8ecf1; --muted: #9aa5b1; --line: #2a3340; --bg: #0f1419;
+      --card: #161c23; --ok: #4cc38a; --warn: #e0a04a; --stop: #f08a8f; --accent: #76a9f9;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; gap: 1rem; align-items: baseline; flex-wrap: wrap;
+    padding: .9rem 1.25rem; border-bottom: 1px solid var(--line); background: var(--card); }
+  header .brand { font-weight: 650; letter-spacing: -.01em; }
+  header nav { display: flex; gap: .85rem; flex-wrap: wrap; }
+  header .who { margin-left: auto; color: var(--muted); font-size: .85rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  main { max-width: 1040px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+  h1 { font-size: 1.4rem; margin: 0 0 .25rem; letter-spacing: -.01em; }
+  h2 { font-size: 1.05rem; margin: 2rem 0 .6rem; }
+  p.lead { color: var(--muted); margin: 0 0 1.25rem; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 1rem 1.1rem; margin-bottom: 1rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line);
+    vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .78rem; text-transform: uppercase;
+    letter-spacing: .04em; }
+  .scroll { overflow-x: auto; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85em; }
+  .pill { display: inline-block; padding: .1rem .5rem; border-radius: 999px;
+    border: 1px solid var(--line); font-size: .75rem; color: var(--muted); }
+  .pill.ok { color: var(--ok); border-color: var(--ok); }
+  .pill.warn { color: var(--warn); border-color: var(--warn); }
+  .pill.stop { color: var(--stop); border-color: var(--stop); }
+  .quote { border-left: 3px solid var(--warn); padding: .4rem .75rem; margin: .4rem 0;
+    background: color-mix(in srgb, var(--warn) 8%, transparent); color: var(--ink); }
+  .quote .label { display: block; font-size: .72rem; text-transform: uppercase;
+    letter-spacing: .05em; color: var(--warn); margin-bottom: .2rem; }
+  button { font: inherit; padding: .5rem .9rem; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.danger { color: var(--stop); border-color: var(--stop); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  form.inline { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+  .key { display: block; word-break: break-all; padding: .6rem .75rem; border-radius: 8px;
+    background: var(--bg); border: 1px dashed var(--accent); font-family: ui-monospace, monospace; }
+  label.stack { display: block; margin: 0 0 .8rem; }
+  label.stack input { display: block; width: 100%; max-width: 420px; margin-top: .25rem; }
+  select { font: inherit; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--bg); color: var(--ink); }
+  input[type=text], input[type=email], textarea {
+    font: inherit; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--bg); color: var(--ink); }
+  .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .stat { font-size: 1.5rem; font-weight: 650; letter-spacing: -.02em; }
+  .stat small { display: block; font-size: .78rem; font-weight: 400; color: var(--muted);
+    letter-spacing: 0; }
+  .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: .3rem; }
+  .bar > span { display: block; height: 100%; background: var(--accent); }
+  .muted { color: var(--muted); }
+  .empty { color: var(--muted); padding: .75rem 0; }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">Muster</span>
+  <nav>
+    <a href="/console">Overview</a>
+    <a href="/console/cards">Cards</a>
+    <a href="/console/scoreboard">Scoreboard</a>
+    <a href="/console/me">My drills</a>
+    {% if principal and "admin" in principal.roles %}<a href="/console/team">Team &amp; keys</a>{% endif %}
+  </nav>
+  <span class="who">
+    {% if principal %}{{ principal.actor_id }} · {{ principal.workspace_id }}
+    · {{ principal.roles | join(", ") }}
+    <form class="inline" method="post" action="/console/logout" style="display:inline">
+      <button style="padding:.15rem .5rem">Sign out</button>
+    </form>
+    {% endif %}
+  </span>
+</header>
+<main>
+{% block body %}{% endblock %}
+</main>
+</body>
+</html>

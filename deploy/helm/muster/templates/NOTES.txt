@@ -1,0 +1,33 @@
+Muster {{ .Chart.AppVersion }} is installed as {{ include "muster.fullname" . }}.
+
+Point an agent at the data plane with two settings:
+
+  base_url = http://{{ include "muster.fullname" . }}.{{ .Release.Namespace }}:{{ .Values.api.port }}/v1
+  api_key  = <issue one with: kubectl exec deploy/{{ include "muster.fullname" . }}-api -- muster keys create --workspace <ws> --name agent>
+
+Before you run real traffic through it:
+
+  1. Confirm the journal is partitioned. Migration 0003 is deliberately separate from
+     the schema, because converting a large journal takes a lock:
+
+       kubectl exec deploy/{{ include "muster.fullname" . }}-api -- \
+         psql "$MUSTER_DATABASE_URL" -f migrations/sql/0003_journal_partitions.sql
+
+  2. Confirm the application role cannot bypass row-level security:
+
+       kubectl exec deploy/{{ include "muster.fullname" . }}-api -- \
+         psql "$MUSTER_DATABASE_URL" -c "SELECT muster_assert_rls_intact()"
+
+  3. Confirm the network policy blocks agents from reaching tools directly. Without it,
+     a hijacked agent can bypass every gate:
+     {{ if .Values.networkPolicy.enabled }}networkPolicy is enabled in this release.{{ else }}
+     networkPolicy is DISABLED. The trust boundary is not enforced.{{ end }}
+
+  4. Check the settings that must not stay at their development defaults:
+
+       kubectl exec deploy/{{ include "muster.fullname" . }}-api -- muster doctor
+{{- if .Values.config.consoleEnabled }}
+
+The console is enabled in this release. In a hybrid deployment the console belongs to
+the control plane; serving it from the data plane is usually not what you want.
+{{- end }}

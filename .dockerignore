@@ -1,0 +1,41 @@
+# The build needs pyproject.toml, uv.lock, README.md, src/, migrations/ and scripts/. Everything
+# else is context the daemon has to copy for nothing -- without this file the context is
+# over 70 MB, most of it the local virtual environment and git history.
+
+.git
+.github
+.venv
+.hypothesis
+.mypy_cache
+.pytest_cache
+.ruff_cache
+__pycache__
+**/__pycache__
+*.py[cod]
+*.egg-info
+dist
+build
+htmlcov
+.coverage
+coverage.xml
+
+# Not needed at runtime, and a stale copy inside an image is worse than none.
+tests
+docs
+deploy/terraform
+deploy/helm
+deploy/grafana
+packages
+
+# Local state and secrets.
+.env
+*.db
+*.sqlite3
+muster-export.json
+eval-report.json
+.terraform
+
+# The frontend is built inside the image, from source.
+web/node_modules
+web/.next
+web/out

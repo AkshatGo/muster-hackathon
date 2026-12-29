@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Decided · Muster{% endblock %}
+{% block body %}
+<h1>{% if error %}Not recorded{% else %}{{ card.status | title }}{% endif %}</h1>
+{% if error %}
+<div class="panel"><span class="pill stop">refused</span><p style="margin:.5rem 0 0">{{ error }}</p></div>
+{% else %}
+<p class="lead">{{ card.summary }}</p>
+<div class="panel">
+  <p style="margin:0">Approvals {{ result.approvals }}/{{ result.required_approvals }} ·
+  status <span class="pill {{ 'ok' if card.status == 'APPROVED' else '' }}">{{ card.status }}</span></p>
+</div>
+{% endif %}
+
+{% if debrief %}
+<div class="panel" style="border-color: var(--warn)">
+  <span class="pill warn">fire drill</span>
+  <p style="margin:.5rem 0 0">{{ debrief }}</p>
+  <p class="muted" style="margin:.4rem 0 0; font-size:.82rem">No money moved. Drills are planted on
+  about 1–2% of cards so every check — the rules, the AI checker and people — is measured on the
+  same cases. Your own score is on <a href="/console/me">My drills</a> and is not shared with
+  managers.</p>
+</div>
+{% endif %}
+
+<p><a href="/console/cards">Back to cards</a></p>
+{% endblock %}

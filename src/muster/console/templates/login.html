@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Muster{% endblock %}
+{% block body %}
+<h1>Sign in</h1>
+<p class="lead">Sign in with the key you got when you created your workspace, or one your admin issued you.
+{% if signup %} New here? <a href="/console/signup">Create a free workspace</a>.{% endif %}</p>
+{% if error %}
+<div class="panel"><span class="pill stop">not signed in</span>
+  <p style="margin:.5rem 0 0">{{ error }}</p></div>
+{% endif %}
+{% if oidc %}
+<div class="panel">
+  <p>Single sign-on is configured against <code>{{ issuer }}</code>.</p>
+  <form method="get" action="/console/oidc/start" class="inline">
+    <label>Workspace <input type="text" name="workspace" value="{{ workspace }}" required></label>
+    <button class="primary" type="submit">Continue with SSO</button>
+  </form>
+</div>
+{% endif %}
+<div class="panel">
+  <h2 style="margin-top:0">Sign in with your API key</h2>
+  <p class="muted">Use the personal key issued to you (signer, reviewer or auditor). Agent keys are refused.</p>
+  <form method="post" action="/console/login/key" class="inline">
+    <label>API key <input type="password" name="api_key" autocomplete="off" required placeholder="msk_…"></label>
+    <button class="primary" type="submit">Sign in</button>
+  </form>
+</div>
+{% if dev %}
+<div class="panel">
+  <h2 style="margin-top:0">Development sign-in</h2>
+  <p class="muted">Disabled when <code>MUSTER_ENVIRONMENT=production</code>.</p>
+  <form method="post" action="/console/login" class="inline">
+    <label>Workspace <input type="text" name="workspace_id" value="demo" required></label>
+    <label>Email <input type="email" name="email" value="ops@example.com" required></label>
+    <button class="primary" type="submit">Sign in</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

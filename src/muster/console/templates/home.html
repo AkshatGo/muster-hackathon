@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muster · Keep AI agents to the plan you approved</title>
+<meta name="description" content="Muster sits between your AI agents and your tools. A person approves the plan once; every tool call is checked against it before it runs.">
+<style>
+  :root { --navy:#0f1a2e; --ink:#0f172a; --muted:#5b6672; --line:#e2e8f0; --bg:#f6f8fb;
+    --teal:#0d9488; --amber:#b45309; --red:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--ink); background:var(--bg); }
+  a { color:inherit; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 1.25rem; }
+  nav { display:flex; align-items:center; gap:1rem; padding:1rem 0; }
+  nav .brand { font-weight:800; letter-spacing:.08em; font-size:1.05rem; }
+  nav .sp { flex:1; }
+  .btn { display:inline-block; padding:.7rem 1.15rem; border-radius:10px; text-decoration:none;
+    font-weight:600; border:1px solid var(--line); background:#fff; }
+  .btn.primary { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .hero { background:var(--navy); color:#fff; }
+  .hero .inner { padding:4.5rem 0 4rem; }
+  .hero h1 { font-size:clamp(2rem,5vw,3.2rem); line-height:1.1; margin:0 0 1rem; letter-spacing:-.02em; max-width:16ch; }
+  .hero p { color:#cbd5e1; font-size:1.15rem; max-width:56ch; margin:0 0 2rem; }
+  .hero nav a { color:#e2e8f0; text-decoration:none; }
+  .hero .btn:not(.primary) { background:transparent; color:#fff; border-color:#334155; }
+  .tag { display:inline-block; font-size:.75rem; letter-spacing:.08em; text-transform:uppercase;
+    color:#5eead4; margin-bottom:1rem; font-weight:700; }
+  section { padding:3.5rem 0; }
+  h2 { font-size:1.6rem; margin:0 0 1.5rem; letter-spacing:-.01em; }
+  .grid { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:1.25rem 1.3rem; }
+  .card h3 { margin:.2rem 0 .4rem; font-size:1.05rem; }
+  .card p { margin:0; color:var(--muted); }
+  .n { font-weight:800; color:var(--teal); font-size:.85rem; letter-spacing:.06em; }
+  .pill { display:inline-block; font-weight:800; letter-spacing:.06em; font-size:.8rem; padding:.25rem .6rem;
+    border-radius:999px; color:#fff; }
+  .allow { background:var(--teal); } .ask { background:#d97706; } .block { background:var(--red); }
+  .cta { background:#fff; border-top:1px solid var(--line); text-align:center; }
+  footer { color:var(--muted); font-size:.85rem; padding:2rem 0; text-align:center; }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="wrap">
+    <nav>
+      <span class="brand">MUSTER</span><span class="sp"></span>
+      <a href="/console/login">Sign in</a>
+    </nav>
+    <div class="inner">
+      <span class="tag">Guardrails for AI agents</span>
+      <h1>Your agent does only what you approved.</h1>
+      <p>Muster sits between your AI agents and the tools they use: refunds, email, orders. A person approves the plan once. Every tool call is checked against that plan before it runs, and anything that doesn't match is blocked or sent to a person.</p>
+      <a class="btn primary" href="/console/signup">Create a free workspace</a>
+      &nbsp;<a class="btn" href="/console/login">Sign in</a>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>How it works</h2>
+    <div class="grid">
+      <div class="card"><span class="n">1 · PLAN</span><h3>Built from trusted records</h3>
+        <p>Work orders come from your own systems (Stripe, Shopify, your ERP), never from text an outsider sent.</p></div>
+      <div class="card"><span class="n">2 · APPROVE</span><h3>A person signs it once</h3>
+        <p>The plan is signed and fingerprinted, so any later change is obvious.</p></div>
+      <div class="card"><span class="n">3 · CHECK</span><h3>Every call, before it runs</h3>
+        <p>The agent holds no tool credentials. Muster checks each call and only then runs it.</p></div>
+      <div class="card"><span class="n">4 · RECORD</span><h3>An audit trail you can trust</h3>
+        <p>Each decision and its reason goes into an append-only journal.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>Three possible answers</h2>
+    <div class="grid">
+      <div class="card"><span class="pill allow">ALLOW</span><p style="margin-top:.6rem">The call matches the signed plan, so it runs.</p></div>
+      <div class="card"><span class="pill ask">ASK</span><p style="margin-top:.6rem">A reasonable change. A person gets a card showing exactly what changed.</p></div>
+      <div class="card"><span class="pill block">BLOCK</span><p style="margin-top:.6rem">It breaks the plan or came from untrusted input, so it never runs.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <h2>Try it in a minute</h2>
+    <p style="color:var(--muted);margin:0 0 1.5rem">Sign up, load the sample returns queue, and watch Muster stop a tampered refund.</p>
+    <a class="btn primary" href="/console/signup">Create a free workspace</a>
+  </div>
+</section>
+
+<footer>Muster · built by TEAM007</footer>
+</body>
+</html>

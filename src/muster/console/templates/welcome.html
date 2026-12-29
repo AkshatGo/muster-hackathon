@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Your workspace is ready · Muster{% endblock %}
+{% block body %}
+<h1>{{ workspace_name }} is ready</h1>
+<p class="lead">You're signed in as its admin. Save the two keys below now: they're shown only once and can't be recovered.</p>
+<div class="panel">
+  <h2 style="margin-top:0">Your sign-in key</h2>
+  <p class="muted">Use this to sign in again from any device. Keep it like a password.</p>
+  <code class="key">{{ admin_key }}</code>
+</div>
+<div class="panel">
+  <h2 style="margin-top:0">Your agent's key</h2>
+  <p class="muted">Give this to your AI agent so it calls tools through Muster. It can't sign in to this console.</p>
+  <code class="key">{{ agent_key }}</code>
+  <p class="muted" style="margin-bottom:0">Workspace ID <code>{{ workspace_id }}</code> · API <code>{{ base_url }}/v1</code> · MCP <code>{{ base_url }}/mcp</code></p>
+</div>
+<p><a href="/console"><button class="primary">I've saved them, open my workspace</button></a>
+&nbsp;<a href="/console/team">Invite your team</a></p>
+{% if sample_data %}<p class="muted">Sample data loaded: a returns queue and three test people (ops@example.com, lead@example.com, agent@example.com).</p>{% endif %}
+{% endblock %}

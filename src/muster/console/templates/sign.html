@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Sign {{ wo.id }} · Muster{% endblock %}
+{% block body %}
+<h1>{{ wo.task_type }} — {{ wo.lines | length }} lines</h1>
+<p class="lead">One signature covers this whole list. Every line was built from a system-of-record
+field; nothing an agent reads can add one.</p>
+
+<div class="panel grid">
+  <div class="stat">{{ wo.lines | length }}<small>lines, each usable once</small></div>
+  <div class="stat">{{ ceiling | money(currency) }}<small>most this plan can move</small></div>
+  <div class="stat">{{ wo.status }}<small>status{% if wo.signed_by %} · signed by {{ wo.signed_by }}{% endif %}</small></div>
+  <div class="stat">{{ rejected | length }}<small>records left out</small></div>
+</div>
+
+<h2>Source</h2>
+<div class="panel">
+  <p style="margin:0"><code>{{ wo.source_query }}</code></p>
+  <p class="muted" style="margin:.4rem 0 0">Built {{ wo.created_at }} by {{ wo.created_by }}.
+  Expires {{ wo.expires_at }}.</p>
+</div>
+
+<h2>Lines</h2>
+<div class="panel scroll">
+<table>
+  <thead><tr><th>Line</th><th>Action</th><th>Target</th><th>Limit</th><th>Fixed fields</th><th>From</th><th>Left</th></tr></thead>
+  <tbody>
+  {% for line in wo.lines %}
+    <tr>
+      <td class="mono">{{ line.line_id[:14] }}</td>
+      <td>{{ line.tool }}</td>
+      <td class="mono">{{ line.target }}</td>
+      <td class="mono">{% if line.limits.max_amount %}&le; {{ line.limits.max_amount | money(line.limits.currency) }}{% else %}&mdash;{% endif %}</td>
+      <td class="mono">
+        {% for key, value in line.limits.equals.items() %}{{ key }}={{ value }}<br>{% endfor %}
+        {% for key, values in line.limits.one_of.items() %}{{ key }}&isin;{{ values | join("|") }}<br>{% endfor %}
+      </td>
+      <td class="muted" style="font-size:.8rem">
+        {% for item in line.provenance %}{{ item.record_system }}.{{ item.record_field }}<br>{% endfor %}
+      </td>
+      <td>{{ line.uses_left }}/{{ line.uses }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>Backstop</h2>
+<div class="panel">
+  <p class="muted" style="margin:0 0 .5rem">A second, independent ceiling. A correct run never
+  reaches it; a line-matching mistake cannot get past it.</p>
+  <table>
+    <tbody>
+    {% for key, value in wo.backstop.items() %}
+      <tr><td class="mono">{{ key }}</td><td class="mono">{{ value }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if rejected %}
+<h2>Records left out ({{ rejected | length }})</h2>
+<div class="panel scroll">
+  <p class="muted" style="margin:0 0 .5rem">These did not satisfy the trusted-record rule, so they
+  produced no lines. They can still reach you as individual cards.</p>
+  <table>
+    <thead><tr><th>Record</th><th>Why</th></tr></thead>
+    <tbody>
+    {% for item in rejected %}
+      <tr><td class="mono">{{ item.record_id }}</td><td>{{ item.reason }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if wo.status == "DRAFT" %}
+<div class="panel">
+  {% if can_sign %}
+  <form method="post" action="/console/work-orders/{{ wo.id }}/sign" class="inline">
+    <input type="hidden" name="expected_hash" value="">
+    <button class="primary" type="submit">Sign all {{ wo.lines | length }} lines</button>
+    <span class="muted">Signing binds your approval to these exact lines, limits and ceilings.</span>
+  </form>
+  {% else %}
+  <p class="muted" style="margin:0">You do not have the signer role for this workspace.</p>
+  {% endif %}
+</div>
+{% else %}
+<div class="panel">
+  <p style="margin:0">
+    <span class="pill {{ 'ok' if verifies else 'stop' }}">
+      {{ "signature verifies" if verifies else "signature does not match the current contents" }}
+    </span>
+  </p>
+  <p class="mono muted" style="margin:.5rem 0 0; word-break:break-all">{{ wo.approval_hash }}</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+# The hackathon demo on a laptop: one container, no database to set up, no sign-in.
+#
+#   docker compose -f deploy/docker-compose.demo.yml up --build
+#   open http://localhost:8080/
+#
+# Everything lives in memory, so a restart clears the scoreboard. It needs no network once
+# built. There is no sign-in, so the port is only published to this machine.
+
+name: muster-demo
+
+services:
+  demo:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    command: ["shield", "serve", "--host", "0.0.0.0", "--no-open"]
+    ports: ["127.0.0.1:${MUSTER_PORT:-8080}:8080"]

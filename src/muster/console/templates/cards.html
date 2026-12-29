@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Cards · Muster{% endblock %}
+{% block body %}
+<h1>Cards</h1>
+<p class="lead">Each card is one action that no signed line allows. It shows only what is new.</p>
+{% if capped %}<div class="panel"><span class="pill warn">cap in force</span> {{ capped.reason }}</div>{% endif %}
+<div class="panel scroll">
+{% if cards %}
+<table>
+  <thead><tr><th>Difference</th><th>Amount</th><th>Changed</th><th>Approvals</th><th>Expires in</th><th></th></tr></thead>
+  <tbody>
+  {% for card in cards %}
+    <tr>
+      <td>{{ card.summary }}</td>
+      <td class="mono">{% if card.amount %}{{ card.amount | money }}{% else %}&mdash;{% endif %}</td>
+      <td class="muted">{{ card.changed_fields | join(", ") }}</td>
+      <td>{{ card.approvals | length }}/{{ card.required_approvals }}</td>
+      <td>{% if card.seconds_left is not none %}{{ (card.seconds_left // 60) }} min{% else %}&mdash;{% endif %}</td>
+      <td><a href="/console/cards/{{ card.id }}">Review</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">Nothing waiting.</p>{% endif %}
+</div>
+{% endblock %}

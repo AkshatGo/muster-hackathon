@@ -1,0 +1,129 @@
+# A complete Muster for a laptop: Postgres with the real migrations, Redis for leases,
+# MinIO for payload storage, the API and the worker.
+#
+#   docker compose -f deploy/docker-compose.yml up --build
+#   docker compose -f deploy/docker-compose.yml run --rm api seed
+#   open http://localhost:8080/console
+#
+# Host ports are configurable, because 8080 and 5432 are busy on plenty of machines:
+#
+#   MUSTER_PORT=18080 PG_PORT=15432 REDIS_PORT=16379 \
+#     docker compose -f deploy/docker-compose.yml up -d
+#
+# The secrets below are development defaults and are refused outright when
+# MUSTER_ENVIRONMENT=production.
+
+name: muster
+
+x-app: &app
+  build:
+    context: ..
+    dockerfile: deploy/Dockerfile
+  environment:
+    MUSTER_ENVIRONMENT: dev
+    MUSTER_DATABASE_URL: postgresql+asyncpg://muster:muster@postgres:5432/muster
+    MUSTER_REDIS_URL: redis://redis:6379/0
+    MUSTER_REQUIRE_WORKER_HEARTBEAT: "true"
+    MUSTER_SECRET_KEY: dev-only-change-me
+    MUSTER_WEBHOOK_SIGNING_KEY: dev-only-change-me
+    MUSTER_EXPORT_SIGNING_KEY: dev-only-change-me
+    MUSTER_MODEL_PROVIDER: echo
+    MUSTER_OBJECT_STORE_ENDPOINT: http://minio:9000
+    MUSTER_OBJECT_STORE_BUCKET: muster-payloads
+    MUSTER_LOG_JSON: "true"
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: muster
+      POSTGRES_PASSWORD: muster
+      POSTGRES_DB: muster
+    # The journal is the source of truth, so a lost write is a lost decision.
+    command: >
+      postgres
+      -c synchronous_commit=on
+      -c wal_level=replica
+      -c max_wal_senders=4
+      -c log_min_duration_statement=500
+    ports: ["${PG_PORT:-5432}:5432"]
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U muster -d muster"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "no", "--save", ""]
+    ports: ["${REDIS_PORT:-6379}:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: muster
+      MINIO_ROOT_PASSWORD: muster-dev-secret
+    ports: ["${MINIO_PORT:-9000}:9000", "${MINIO_CONSOLE_PORT:-9001}:9001"]
+    volumes: ["minio-data:/data"]
+
+  migrate:
+    <<: *app
+    command: ["migrate"]
+    restart: "no"
+
+  api:
+    <<: *app
+    command: ["serve"]
+    ports: ["${MUSTER_PORT:-8080}:8080"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *app
+    command: ["worker"]
+    healthcheck:
+      disable: true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml"]
+    volumes:
+      - ./grafana/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./grafana/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports: ["${PROMETHEUS_PORT:-9090}:9090"]
+    profiles: ["observability"]
+
+  grafana:
+    image: grafana/grafana:latest
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes:
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    ports: ["${GRAFANA_PORT:-3000}:3000"]
+    profiles: ["observability"]
+
+volumes:
+  postgres-data:
+  minio-data:

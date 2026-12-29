@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Team & keys · Muster{% endblock %}
+{% block body %}
+<h1>Team &amp; keys</h1>
+<p class="lead">Invite people with a role, give agents their own keys, and switch off any key at once.</p>
+{% if error %}<div class="panel"><span class="pill stop">check this</span> {{ error }}</div>{% endif %}
+{% if issued %}
+<div class="panel" style="border-color:var(--accent)">
+  <h2 style="margin-top:0">New key for {{ issued.for }}</h2>
+  <p class="muted">Copy it now; it won't be shown again.
+  {% if issued.person %}Send it to them privately. They sign in at <code>{{ base_url }}/console/login</code>.{% else %}Set it as your agent's bearer token for <code>{{ base_url }}/v1</code> or <code>{{ base_url }}/mcp</code>.{% endif %}</p>
+  <code class="key">{{ issued.key }}</code>
+</div>
+{% endif %}
+<div class="grid">
+  <div class="panel">
+    <h2 style="margin-top:0">Invite a person</h2>
+    <form method="post" action="/console/team/people">
+      <label class="stack">Email <input type="email" name="email" required></label>
+      <label class="stack">Role
+        <select name="role">
+          <option value="reviewer">Reviewer: decides on review cards</option>
+          <option value="signer">Signer: approves plans</option>
+          <option value="auditor">Auditor: reads the audit trail</option>
+          <option value="admin">Admin: everything, including this page</option>
+        </select></label>
+      <button class="primary" type="submit">Create their key</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h2 style="margin-top:0">Add an agent</h2>
+    <form method="post" action="/console/team/agent-keys">
+      <label class="stack">Agent name <input type="text" name="name" required maxlength="80" placeholder="e.g. support-bot"></label>
+      <button class="primary" type="submit">Create agent key</button>
+    </form>
+  </div>
+</div>
+<h2>People</h2>
+<div class="panel scroll"><table>
+  <tr><th>Email</th><th>Roles</th></tr>
+  {% for a in actors %}<tr><td>{{ a.email }}</td><td>{{ a.roles | join(", ") }}</td></tr>
+  {% else %}<tr><td colspan="2" class="empty">No one yet.</td></tr>{% endfor %}
+</table></div>
+<h2>Active keys</h2>
+<div class="panel scroll"><table>
+  <tr><th>Name</th><th>Role</th><th>Last used</th><th></th></tr>
+  {% for k in keys %}<tr><td>{{ k.name }}</td><td>{{ k.role }}</td>
+    <td class="muted">{{ k.last_used_at.strftime("%d %b %Y %H:%M") if k.last_used_at else "never" }}</td>
+    <td><form method="post" action="/console/team/keys/{{ k.id }}/revoke" onsubmit="return confirm('Switch off this key? Anyone using it loses access at once.')">
+      <button class="danger" style="padding:.2rem .6rem">Revoke</button></form></td></tr>
+  {% else %}<tr><td colspan="4" class="empty">No active keys.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

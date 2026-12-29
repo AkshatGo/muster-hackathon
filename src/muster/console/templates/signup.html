@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Create a workspace · Muster{% endblock %}
+{% block body %}
+<h1>Create your workspace</h1>
+<p class="lead">Free. Your workspace is private: only people you invite can see it. Already have one? <a href="/console/login">Sign in</a>.</p>
+{% if error %}<div class="panel"><span class="pill stop">check this</span> {{ error }}</div>{% endif %}
+<div class="panel">
+  <form method="post" action="/console/signup">
+    <label class="stack">Your name <input type="text" name="name" required maxlength="120" value="{{ form.name or '' }}" autocomplete="name"></label>
+    <label class="stack">Work email <input type="email" name="email" required maxlength="320" value="{{ form.email or '' }}" autocomplete="email"></label>
+    <label class="stack">Workspace name <input type="text" name="workspace_name" required maxlength="80" value="{{ form.workspace_name or '' }}" placeholder="e.g. Meera's Store"></label>
+    <label style="display:flex;gap:.5rem;align-items:center;margin:0 0 1rem">
+      <input type="checkbox" name="sample_data" value="1" checked> Load sample data (a returns queue and a test team) so you can try it right away
+    </label>
+    <button class="primary" type="submit">Create workspace</button>
+  </form>
+</div>
+{% endblock %}

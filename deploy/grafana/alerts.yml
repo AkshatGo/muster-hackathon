@@ -1,0 +1,91 @@
+# Prometheus alerting rules.
+#
+# The rules follow the service level objectives rather than inventing new ones, and
+# each one names what an operator should do -- a page with no runbook is noise.
+
+groups:
+  - name: muster-decision-path
+    interval: 30s
+    rules:
+      - alert: MusterDoublePayment
+        expr: increase(muster_double_payments_total[1h]) > 0
+        for: 0m
+        labels:
+          severity: page
+        annotations:
+          summary: A double payment was recorded
+          description: >
+            The exactly-once invariant was violated. Stop the affected work orders, then
+            follow docs/runbooks/reconciliation-mismatch.md. This alert has no tolerance
+            band on purpose.
+
+      - alert: MusterDrillReachedLiveTool
+        expr: increase(muster_executions_total{outcome="executed"}[5m]) > 0
+          and on() increase(muster_drill_outcomes_total{outcome="MISSED"}[5m]) > 0
+        for: 0m
+        labels:
+          severity: page
+        annotations:
+          summary: A drill may have reached a live tool
+          description: >
+            Correlate the drill id with the journal immediately. The drill-safety suite
+            should make this impossible; treat it as a product defect, not an incident
+            to be cleared.
+
+      - alert: MusterGateLatencyBreach
+        expr: >
+          histogram_quantile(0.95, sum by (le) (rate(muster_gate_seconds_bucket[10m])))
+          > 0.03
+        for: 15m
+        labels:
+          severity: ticket
+        annotations:
+          summary: Gate latency p95 is above the 30 ms objective
+          description: >
+            Check database latency first (the gate's only I/O is the journal write), then
+            lease contention on hot work orders.
+
+      - alert: MusterDecisionPathDown
+        expr: up{job="muster"} == 0
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: The decision path is unreachable
+          description: >
+            Agents are receiving no tool results and are waiting, which is the intended
+            fail-closed behaviour -- but nothing is getting done. See
+            docs/runbooks/decision-path-down.md.
+
+      - alert: MusterCardsPilingUp
+        expr: muster_cards_open > 50
+        for: 30m
+        labels:
+          severity: ticket
+        annotations:
+          summary: Amendment cards are accumulating
+          description: >
+            Either reviewers are overloaded or a record source has stopped producing
+            lines. Check the amendment rate per task type before adding reviewers.
+
+      - alert: MusterWebhooksFailing
+        expr: increase(muster_webhook_deliveries_total{outcome="failed"}[1h]) > 0
+        for: 0m
+        labels:
+          severity: ticket
+        annotations:
+          summary: Webhook deliveries are being abandoned
+          description: >
+            A customer is not being told about cards or drills. Queued is not delivered;
+            check the endpoint and replay from the outbox.
+
+      - alert: MusterBreakerTrippingOften
+        expr: increase(muster_breaker_trips_total[1h]) > 5
+        for: 0m
+        labels:
+          severity: ticket
+        annotations:
+          summary: The spend-without-progress breaker is tripping repeatedly
+          description: >
+            Agents are spending without consuming lines. Look for a loop or a work order
+            whose lines do not match what the agent is trying to do.

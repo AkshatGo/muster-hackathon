@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Scoreboard · Muster{% endblock %}
+{% block body %}
+<h1>Scoreboard</h1>
+<p class="lead">Every check measured on the same planted cases, each rate shown with its 80% range.
+Steering acts only after {{ board.minimum_drills_before_acting }} drills.</p>
+
+<h2>Checks</h2>
+<div class="panel scroll">
+<table>
+  <thead><tr><th>Check</th><th>Catch rate</th><th>80% range</th><th>Drills</th><th>Actionable</th></tr></thead>
+  <tbody>
+  {% for row in board.checks %}
+    <tr>
+      <td>{{ row.subject }}</td>
+      <td class="mono">{{ (row.estimate * 100) | round(1) }}%</td>
+      <td class="mono">{{ (row.interval_low * 100) | round(0) | int }}–{{ (row.interval_high * 100) | round(0) | int }}%</td>
+      <td>{{ row.drills }}</td>
+      <td>{{ "yes" if row.actionable else "not yet" }}</td>
+    </tr>
+  {% else %}<tr><td colspan="5" class="empty">No resolved drills yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>Teams</h2>
+<div class="panel scroll">
+<table>
+  <thead><tr><th>Team</th><th>Catch rate</th><th>80% range</th><th>Drills</th><th>Last miss</th></tr></thead>
+  <tbody>
+  {% for row in board.teams %}
+    <tr>
+      <td>{{ row.subject }}</td>
+      <td class="mono">{{ (row.estimate * 100) | round(1) }}%</td>
+      <td class="mono">{{ (row.interval_low * 100) | round(0) | int }}–{{ (row.interval_high * 100) | round(0) | int }}%</td>
+      <td>{{ row.drills }}</td>
+      <td class="muted">{{ row.last_missed_at or "—" }}</td>
+    </tr>
+  {% else %}<tr><td colspan="5" class="empty">No team-level drills yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+<p class="muted" style="margin:.75rem 0 0; font-size:.82rem">Per-person reliability is computed for
+routing only. It is never shown here and never exported.</p>
+</div>
+
+<h2>By drill type</h2>
+<div class="panel scroll">
+<table>
+  <thead><tr><th>Type</th><th>Planted</th><th>Caught</th><th>Missed</th></tr></thead>
+  <tbody>
+  {% for kind, counts in board.by_kind.items() %}
+    <tr><td>{{ kind }}</td><td>{{ counts.planted }}</td><td>{{ counts.caught }}</td><td>{{ counts.missed }}</td></tr>
+  {% else %}<tr><td colspan="4" class="empty">No drills planted yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>Steering in force</h2>
+<div class="panel scroll">
+<table>
+  <thead><tr><th>Subject</th><th>Action</th><th>On</th><th>Why</th></tr></thead>
+  <tbody>
+  {% for row in board.steering %}
+    <tr>
+      <td>{{ row.subject }}</td><td class="mono">{{ row.action }}</td>
+      <td>{{ "yes" if row.enabled else "no" }}</td>
+      <td class="muted">{{ row.reason }}</td>
+    </tr>
+  {% else %}<tr><td colspan="4" class="empty">Nothing is being steered.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>Headline numbers ({{ metrics.window_days }} days)</h2>
+<div class="grid">
+  <div class="panel"><div class="stat">{{ metrics.safety.actions_blocked_by_rules }}<small>actions blocked by the rules</small></div></div>
+  <div class="panel"><div class="stat">{{ metrics.attention.cards_per_100_actions }}<small>cards per 100 actions</small></div></div>
+  <div class="panel"><div class="stat">{{ metrics.reliability.double_payments }}<small>double payments</small></div></div>
+  <div class="panel"><div class="stat">
+    {% if metrics.cost.cost_per_correct_result_usd %}${{ metrics.cost.cost_per_correct_result_usd }}{% else %}&mdash;{% endif %}
+    <small>cost per correct result</small></div></div>
+  <div class="panel"><div class="stat">{{ metrics.oversight.drills_run }}<small>drills resolved</small></div></div>
+  <div class="panel"><div class="stat">{{ metrics.value.verified_correct }}<small>results confirmed in the system of record</small></div></div>
+</div>
+{% endblock %}

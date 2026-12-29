@@ -1,0 +1,107 @@
+{
+  "title": "Muster — gates, drills and cost",
+  "uid": "muster-overview",
+  "editable": true,
+  "schemaVersion": 39,
+  "refresh": "30s",
+  "time": { "from": "now-6h", "to": "now" },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Double payments (must stay at zero)",
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+      "targets": [{ "expr": "increase(muster_double_payments_total[24h])" }],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Gate latency (SLO: p95 < 30 ms)",
+      "gridPos": { "h": 9, "w": 12, "x": 6, "y": 0 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(muster_gate_seconds_bucket[5m])))",
+          "legendFormat": "p95"
+        },
+        {
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(muster_gate_seconds_bucket[5m])))",
+          "legendFormat": "median"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s" } }
+    },
+    {
+      "type": "stat",
+      "title": "Cards awaiting a decision",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 5 },
+      "targets": [{ "expr": "muster_cards_open" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Decisions by verdict",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 9 },
+      "targets": [
+        {
+          "expr": "sum by (verdict) (rate(muster_decisions_total[5m]))",
+          "legendFormat": "{{verdict}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Drill outcomes by catching check",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 9 },
+      "targets": [
+        {
+          "expr": "sum by (caught_by) (increase(muster_drill_outcomes_total[1h]))",
+          "legendFormat": "{{caught_by}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Card visible to reviewer (SLO: < 2 s)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 17 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(muster_card_visible_seconds_bucket[5m])))",
+          "legendFormat": "p95"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s" } }
+    },
+    {
+      "type": "timeseries",
+      "title": "Model spend per hour, by model",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 17 },
+      "targets": [
+        {
+          "expr": "sum by (model) (increase(muster_model_spend_usd_total[1h]))",
+          "legendFormat": "{{model}}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "currencyUSD" } }
+    },
+    {
+      "type": "timeseries",
+      "title": "Breaker trips and webhook outcomes",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 25 },
+      "targets": [
+        { "expr": "increase(muster_breaker_trips_total[1h])", "legendFormat": "breaker trips" },
+        {
+          "expr": "sum by (outcome) (increase(muster_webhook_deliveries_total[1h]))",
+          "legendFormat": "webhooks {{outcome}}"
+        }
+      ]
+    }
+  ]
+}
