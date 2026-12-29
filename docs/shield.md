@@ -91,12 +91,12 @@ another. Rooms are held in one process's memory, so a restart closes them.
 
 ### Connecting a real AI model
 
-The step stays off until there is a key. Any service that speaks the OpenAI chat format with
+The step stays hidden until there is a key. Any service that speaks the OpenAI chat format with
 tools works. The default is Google Gemini:
 
 | Setting | Default |
 |---|---|
-| `MUSTER_AGENT_API_KEY` | none, which keeps the step off |
+| `MUSTER_AGENT_API_KEY` | none, which keeps the step hidden |
 | `MUSTER_AGENT_MODEL` | `gemini-3.8-flash` |
 | `MUSTER_AGENT_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai` |
 | `MUSTER_AGENT_RUNS_PER_DAY` | `200`, per process, so visitors cannot use up the key |

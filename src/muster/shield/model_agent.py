@@ -174,7 +174,7 @@ class ModelClient:
             # The body can repeat the request, so only the status is kept.
             logger.warning("model agent refused", status=response.status_code)
             raise Undecidable(
-                "the AI model's key was refused"
+                "the AI model's provider refused; check the key and its billing"
                 if response.status_code in (401, 403)
                 else f"the AI model answered with an error ({response.status_code}); "
                 "check its key and name"

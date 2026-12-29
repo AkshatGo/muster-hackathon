@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { Problem, Speed } from "@/components/demo/bits";
 import { Register } from "@/components/demo/Register";
@@ -33,21 +33,12 @@ function headline(result: ModelResult): string {
     : "The AI saw through this one. Try something sneakier.";
 }
 
-export function ModelStep({ lang, active }: { lang: Lang; active: boolean }) {
-  const [info, setInfo] = useState<ModelInfo | null>(null);
+export function ModelStep({ lang, info }: { lang: Lang; info: ModelInfo | null }) {
   const [text, setText] = useState(FIRST);
   const [answer, setAnswer] = useState<Timed<ModelResult> | null>(null);
   const [ranLang, setRanLang] = useState<Lang>(lang);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
-
-  useEffect(() => {
-    if (!active || info) return;
-    demoApi
-      .model()
-      .then(({ data }) => setInfo(data))
-      .catch((problem: ApiError) => setError(problem));
-  }, [active, info]);
 
   async function run() {
     if (!text.trim() || busy) return;
@@ -71,13 +62,10 @@ export function ModelStep({ lang, active }: { lang: Lang; active: boolean }) {
         <div className="lead">
           <h1>A real AI model, doing the same job</h1>
         </div>
-        <Problem error={error} />
-        {info && (
-          <p className="method">
-            No AI model is connected to this copy of Muster. Set MUSTER_AGENT_API_KEY and restart
-            it. docs/shield.md has the steps.
-          </p>
-        )}
+        <p className="method">
+          No AI model is connected to this copy of Muster. Set MUSTER_AGENT_API_KEY and restart it.
+          docs/shield.md has the steps.
+        </p>
       </>
     );
   }

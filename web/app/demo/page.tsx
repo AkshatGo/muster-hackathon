@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { AudienceStep } from "@/components/demo/AudienceStep";
 import { DrillStep } from "@/components/demo/DrillStep";
@@ -10,9 +10,9 @@ import { RecordStep } from "@/components/demo/RecordStep";
 import { RunStep } from "@/components/demo/RunStep";
 import { ScoresView } from "@/components/demo/ScoresView";
 import { Header, useSite } from "@/components/Header";
-import type { Lang } from "@/lib/api";
+import { demoApi, type Lang, type ModelInfo } from "@/lib/api";
 
-const TABS = [
+const ALL_TABS = [
   { id: "hijack", name: "Hijack" },
   { id: "block", name: "Block" },
   { id: "legit", name: "Legit" },
@@ -23,11 +23,11 @@ const TABS = [
   { id: "ai", name: "Real AI" },
   { id: "scores", name: "Scores" },
 ] as const;
-type Tab = (typeof TABS)[number]["id"];
+type Tab = (typeof ALL_TABS)[number]["id"];
 
 function tabFromHash(): Tab {
   const wanted = window.location.hash.slice(1);
-  return TABS.find((tab) => tab.id === wanted)?.id ?? "hijack";
+  return ALL_TABS.find((tab) => tab.id === wanted)?.id ?? "hijack";
 }
 
 export default function Page() {
@@ -35,6 +35,19 @@ export default function Page() {
   const [lang, setLang] = useState<Lang>("en");
   const site = useSite();
   const [attack, setAttack] = useState("");
+  const [model, setModel] = useState<ModelInfo | null>(null);
+  // Without a model there is nothing to show an audience, so the step is not offered.
+  const tabs = useMemo(
+    () => ALL_TABS.filter((item) => item.id !== "ai" || model?.available),
+    [model],
+  );
+
+  useEffect(() => {
+    demoApi
+      .model()
+      .then(({ data }) => setModel(data))
+      .catch(() => setModel(null));
+  }, []);
 
   useEffect(() => {
     const read = () => setTab(tabFromHash());
@@ -55,9 +68,9 @@ export default function Page() {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       const typing =
         event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLInputElement;
-      const index = TABS.findIndex((item) => item.id === tab);
+      const index = tabs.findIndex((item) => item.id === tab);
       const move = (by: number) => {
-        const next = TABS[index + by];
+        const next = tabs[index + by];
         if (next) go(next.id);
       };
       if (event.key === "PageDown") {
@@ -77,7 +90,7 @@ export default function Page() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [tab, go]);
+  }, [tab, tabs, go]);
 
   const panel = (id: Tab) => ({
     role: "tabpanel" as const,
@@ -92,7 +105,7 @@ export default function Page() {
       <Header site={site} />
       <div className="bar">
         <div className="tabs" role="tablist" aria-label="Demo steps">
-          {TABS.map((item, index) => (
+          {tabs.map((item, index) => (
             <button
               key={item.id}
               role="tab"
@@ -146,7 +159,7 @@ export default function Page() {
           <RecordStep lang={lang} />
         </section>
         <section {...panel("ai")}>
-          <ModelStep lang={lang} active={tab === "ai"} />
+          <ModelStep lang={lang} info={model} />
         </section>
         <section {...panel("scores")}>
           <ScoresView
