@@ -95,6 +95,13 @@ class Conflict(MusterError):
     http_status = 409
 
 
+class TooMany(MusterError):
+    """A limit was reached. Trying again later may work."""
+
+    code = "too_many"
+    http_status = 429
+
+
 class Unauthenticated(MusterError):
     code = "unauthenticated"
     http_status = 401

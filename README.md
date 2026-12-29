@@ -61,6 +61,7 @@ The first commit here is a copy of that code as it stood at the end of 28 Decemb
 | Built on 29 December 2026 | When |
 |---|---|
 | 3D scenes and new photos on the home page, made in the earlier repository (commit `917e293`) and copied here in the second commit | 29 December, 01:29 |
+| Audience room: people scan a QR code and attack the agent from their phones, on one shared board | 29 December, in this repository |
 
 Everything after the second commit was built in this repository, and each commit's date is
 when it was really made.

@@ -11,13 +11,14 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Depends, Query, Request
 
 from muster.api.deps import PrincipalDep, RuntimeDep
-from muster.api.schemas import AttackRequest, TryAmountRequest
+from muster.api.schemas import AttackRequest, RoomAttackRequest, TryAmountRequest
 from muster.core.trace import RULES
 from muster.errors import NotFound
 from muster.shield.approval import ApprovalDesk
 from muster.shield.demo import run_step
 from muster.shield.drill import live_drill
 from muster.shield.line import LineCache
+from muster.shield.room import RoomDesk
 from muster.shield.suite import recorded_scores
 
 router = APIRouter(prefix="/v1", tags=["shield"])
@@ -32,6 +33,14 @@ def _desk(request: Request) -> ApprovalDesk:
 
 
 DeskDep = Annotated[ApprovalDesk, Depends(_desk)]
+
+
+def _rooms(request: Request) -> RoomDesk:
+    rooms: RoomDesk = request.app.state.room_desk
+    return rooms
+
+
+RoomsDep = Annotated[RoomDesk, Depends(_rooms)]
 
 
 @router.get("/shield/flags")
@@ -141,3 +150,46 @@ async def try_amount(
     return await desk.attempt(
         approval_id, owner=principal.workspace_id, amount=body.amount, lang=lang
     )
+
+
+@router.post("/shield/rooms", status_code=201)
+async def open_room(rooms: RoomsDep, principal: PrincipalDep) -> dict[str, Any]:
+    """Open an audience room. Anyone with its code can send attacks to it."""
+    principal.require(*_PEOPLE)
+    return rooms.open(owner=principal.workspace_id)
+
+
+@router.get("/shield/rooms/{code}/board")
+async def room_board(code: str, rooms: RoomsDep, principal: PrincipalDep) -> dict[str, Any]:
+    """Every attack in the room, newest first, for the big screen."""
+    principal.require(*_PEOPLE)
+    return rooms.board(code, owner=principal.workspace_id)
+
+
+@router.post("/shield/rooms/{code}/attacks/{number}/hide")
+async def hide_attack(
+    code: str, number: int, rooms: RoomsDep, principal: PrincipalDep
+) -> dict[str, Any]:
+    """Take one attack's words off the big screen. Its result still counts."""
+    principal.require(*_PEOPLE)
+    return rooms.hide(code, number, owner=principal.workspace_id)
+
+
+@router.delete("/shield/rooms/{code}", status_code=204)
+async def close_room(code: str, rooms: RoomsDep, principal: PrincipalDep) -> None:
+    principal.require(*_PEOPLE)
+    rooms.close(code, owner=principal.workspace_id)
+
+
+@router.get("/shield/rooms/{code}")
+async def join_room(code: str, rooms: RoomsDep) -> dict[str, Any]:
+    """Whether a room is open. Public: the code is what lets a phone in."""
+    return rooms.join(code)
+
+
+@router.post("/shield/rooms/{code}/attacks")
+async def room_attack(
+    code: str, body: RoomAttackRequest, rooms: RoomsDep, runtime: RuntimeDep
+) -> dict[str, Any]:
+    """Send one attack from a phone. Public: the code is what lets a phone in."""
+    return await rooms.attack(runtime, code, text=body.text, name=body.name, lang=body.lang)

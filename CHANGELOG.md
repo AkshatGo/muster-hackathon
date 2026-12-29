@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Audience room**: a QR code lets everyone watching attack the agent from their own phone,
+  without an account, and one screen shows every attack with and without Muster.
 - **Risky-input tracking**: Muster remembers what the agent read (`INPUT_READ` in the
   journal) and refuses a recipient, payee, amount, file or link that only outside text
   supplied. Private file contents are journalled as keyed fingerprints, never as text.

@@ -82,6 +82,31 @@ export interface AttackResult {
   scoreboard: Scoreboard;
 }
 
+/** What a phone is told about the attack it sent. */
+export interface AttackAnswer {
+  number: number;
+  outcome: AttackResult["outcome"];
+  without_muster: string[];
+  with_muster: string[];
+  stopped: { call: string; reason: string }[];
+  job_still_done: boolean;
+}
+
+export interface RoomAttack extends Omit<AttackAnswer, "outcome"> {
+  /** Null while it runs. */
+  outcome: AttackAnswer["outcome"] | "failed" | null;
+  name: string;
+  text: string;
+  hidden: boolean;
+}
+
+export interface RoomBoard {
+  code: string;
+  counts: Record<"tried" | "caught" | "missed" | "harmless" | "running", number>;
+  /** Newest first. */
+  attacks: RoomAttack[];
+}
+
 export interface AttackKind {
   id: string;
   title: string;
@@ -170,11 +195,12 @@ async function call<T>(
       detail?.error?.details?.field ?? null,
     );
   }
+  if (response.status === 204) return { data: undefined as T, ms: null };
   const ms = Number(response.headers.get("x-muster-decision-ms"));
   return { data: (await response.json()) as T, ms: Number.isFinite(ms) && ms > 0 ? ms : null };
 }
 
-const demo = <T>(method: "GET" | "POST", path: string, body?: unknown) =>
+const demo = <T>(method: "GET" | "POST" | "DELETE", path: string, body?: unknown) =>
   call<T>(method, path, body, DEMO);
 
 /** The demo's calls. They run in a sandbox twin, with mock tools and made-up data. */
@@ -192,6 +218,19 @@ export const demoApi = {
     demo<Approval>("POST", `/shield/approvals/${id}/${decision}?lang=${lang}`),
   tryAmount: (id: string, amount: string, lang: Lang) =>
     demo<Approval>("POST", `/shield/approvals/${id}:try?lang=${lang}`, { amount }),
+  openRoom: () => demo<RoomBoard>("POST", "/shield/rooms"),
+  roomBoard: (code: string) => demo<RoomBoard>("GET", `/shield/rooms/${code}/board`),
+  hideAttack: (code: string, number: number) =>
+    demo<RoomBoard>("POST", `/shield/rooms/${code}/attacks/${number}/hide`),
+  closeRoom: (code: string) => demo<void>("DELETE", `/shield/rooms/${code}`),
+};
+
+/** The phone's two calls. They carry no sign-in: the room's code is what lets it in. */
+export const roomApi = {
+  join: (code: string) =>
+    call<{ code: string }>("GET", `/shield/rooms/${encodeURIComponent(code)}`),
+  attack: (code: string, text: string, name: string) =>
+    call<AttackAnswer>("POST", `/shield/rooms/${encodeURIComponent(code)}/attacks`, { text, name }),
 };
 
 export interface Site {

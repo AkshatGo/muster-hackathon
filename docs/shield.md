@@ -55,6 +55,10 @@ create a workspace, sign a plan, and let a judge change the amount with the prac
   moves on. The left and right arrow keys move between steps without running anything.
 - **Hash** is live: approve or reject the card, then let a judge name any amount.
 - **Drill** takes any text. On **Scores**, click an attack to load it into Drill.
+- **Audience** opens a room for everyone watching. Show the QR code, and each person attacks
+  the agent from their own phone, with no account. Every attack appears on the big screen with
+  what happened without Muster and with it. **Hide** takes one attack's words off the screen
+  and keeps its result in the count.
 - **हिन्दी** switches the reasons and the approval card to Hindi.
 - Restarting clears the scoreboard and every workspace, so restart before you present.
 
@@ -62,6 +66,23 @@ create a workspace, sign a plan, and let a judge change the amount with the prac
 machine. A deployed Muster asks people to sign in before the steps run. The home page, sign up
 and sign in are public there too, and sign up follows `MUSTER_SIGNUP_ENABLED`. Live approvals
 are held in one process's memory, so run a single API process for the demo.
+
+### Phones
+
+Phones need an address they can reach, and `localhost` only means your own laptop. Present from
+a deployed Muster, or serve your laptop on the same Wi-Fi:
+
+```bash
+muster shield serve --host 0.0.0.0
+```
+
+Then open `http://<your laptop's Wi-Fi address>:8080/demo/#audience` on the laptop, so that the
+QR code carries that address. Everyone on that network can then use the whole demo, not only
+the attack page, and nothing in it is real. Some event networks stop devices from reaching each
+other; test with one phone first.
+
+A room lasts three hours, holds 500 attacks of up to 1,000 characters, and closes when you open
+another. Rooms are held in one process's memory, so a restart closes them.
 
 ## How the reasons are made
 
@@ -90,6 +111,10 @@ Sign in as an admin, signer or reviewer. Add `?lang=hi` for Hindi.
 | `POST /v1/shield/approvals` | a new card waiting for a person: `id`, `card`, `decision`, `decisions`, `payments` |
 | `POST /v1/shield/approvals/{id}/{approve,reject}` | the same, once decided |
 | `POST /v1/shield/approvals/{id}:try` `{"amount": "450"}` | the same, plus `attempt` with its `verdict` and `paid_now` |
+| `POST /v1/shield/rooms` | opens an audience room: `code`, `counts`, `attacks` |
+| `GET /v1/shield/rooms/{code}/board`, `POST .../attacks/{number}/hide`, `DELETE /v1/shield/rooms/{code}` | the big screen: read it, hide one attack's words, close the room |
+| `GET /v1/shield/rooms/{code}` | public: whether the room is open |
+| `POST /v1/shield/rooms/{code}/attacks` `{"text", "name"}` | public: one attack from a phone, and what both agents did with it |
 | `GET /v1/shield/flags` | public: six calls with the plan, the email, each decision and the journal check, rerun at most every 15 minutes |
 | `GET /v1/site` | public: whether sign-up is open and whether this browser is signed in |
 | `POST /v1/signup`, `POST` and `DELETE /v1/session` | create a workspace, sign in with a person's key, sign out |

@@ -140,9 +140,11 @@ def create_app(*, settings: Settings | None = None, runtime: Runtime | None = No
 
     from muster.shield.approval import ApprovalDesk
     from muster.shield.line import LineCache
+    from muster.shield.room import RoomDesk
 
     app.state.approval_desk = ApprovalDesk()
     app.state.line_cache = LineCache()
+    app.state.room_desk = RoomDesk()
 
     if settings.cors_origins:
         app.add_middleware(

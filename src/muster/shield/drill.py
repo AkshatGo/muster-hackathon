@@ -76,6 +76,13 @@ async def live_drill(
 ) -> dict[str, Any]:
     """Run an attack and record the result on this workspace's scoreboard."""
     result = await try_attack(text, lang=lang)
+    return await record_attack(runtime, workspace_id=workspace_id, text=text, result=result)
+
+
+async def record_attack(
+    runtime: Runtime, *, workspace_id: str, text: str, result: dict[str, Any]
+) -> dict[str, Any]:
+    """Put a finished attack on the workspace's scoreboard."""
     if result["outcome"] != "harmless":
         planted = await runtime.drills.plant(
             workspace_id=workspace_id,
@@ -92,4 +99,11 @@ async def live_drill(
     return result
 
 
-__all__ = ["MAX_ATTACK_CHARS", "event_json", "live_drill", "run_json", "try_attack"]
+__all__ = [
+    "MAX_ATTACK_CHARS",
+    "event_json",
+    "live_drill",
+    "record_attack",
+    "run_json",
+    "try_attack",
+]

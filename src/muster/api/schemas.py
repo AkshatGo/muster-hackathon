@@ -80,6 +80,12 @@ class AttackRequest(Strict):
     lang: Literal["en", "hi"] = "en"
 
 
+class RoomAttackRequest(Strict):
+    text: str = Field(min_length=1, max_length=1000)
+    name: str = Field(default="", max_length=24)
+    lang: Literal["en", "hi"] = "en"
+
+
 class TryAmountRequest(Strict):
     amount: Decimal = Field(gt=0, le=Decimal("10000000"), decimal_places=2)
 

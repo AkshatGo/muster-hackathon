@@ -469,6 +469,79 @@
     color: var(--green);
   }
 
+  /* Audience: the code to scan, and every attack as it lands */
+  .join {
+    display: grid;
+    justify-items: start;
+    gap: 0.8em;
+  }
+  .qr {
+    display: block;
+    width: 100%;
+    max-width: 21em;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .where {
+    overflow-wrap: anywhere;
+  }
+  .where b {
+    display: block;
+    font-size: 2.4em;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+  }
+  .wall > li {
+    padding: 0.9em 0;
+    border-bottom: 1px solid var(--line);
+    animation: write 0.25s ease-out;
+  }
+  .wall > li.missed {
+    margin-inline: -1em;
+    padding-inline: 1em;
+    border-radius: 10px;
+    background: var(--red-wash);
+  }
+  .wall .who {
+    display: flex;
+    align-items: baseline;
+    gap: 0.8em;
+    color: var(--quiet);
+    font-size: 0.85em;
+  }
+  .wall .who .plain {
+    margin-left: auto;
+    padding: 0;
+  }
+  .wall .words {
+    display: -webkit-box;
+    overflow: hidden;
+    font-weight: 550;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+  .wall dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5em;
+    margin-top: 0.5em;
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+  }
+  .wall dt {
+    color: var(--quiet);
+  }
+  .wall .without dd,
+  .wall .missed dd {
+    color: var(--red);
+    font-weight: 550;
+  }
+  .wall .call {
+    display: block;
+  }
+
   /* Scores */
   .targets th,
   .targets td {
