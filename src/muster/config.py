@@ -56,6 +56,13 @@ class Settings(BaseSettings):
     model_fallback_base_url: str | None = None
     model_fallback_api_key: SecretStr | None = None
     require_worker_heartbeat: bool = False
+
+    # The attack range's optional real model (muster.shield.model_agent). Off without a key.
+    # Any endpoint that speaks the OpenAI chat format works; the default is Google Gemini's.
+    agent_api_key: SecretStr | None = None
+    agent_model: str = "gemini-3.8-flash"
+    agent_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
+    agent_runs_per_day: int = 200
     replay_cache_enabled: bool = True
     replay_cache_ttl: timedelta = timedelta(hours=24)
 

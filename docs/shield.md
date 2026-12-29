@@ -62,6 +62,8 @@ create a workspace, sign a plan, and let a judge change the amount with the prac
 - **Record** hands a judge the database password. They pick a past decision, rewrite it, and
   choose how many fingerprints to redo. The chain check catches the first two attempts; a full
   cover-up fools it, and the copy signed beforehand catches that one.
+- **Real AI** gives the same job and email to a real language model, if you connect one (below).
+  It may fall for the attack or see through it, and the screen says which.
 - **हिन्दी** switches the reasons and the approval card to Hindi.
 - Restarting clears the scoreboard and every workspace, so restart before you present.
 
@@ -86,6 +88,27 @@ other; test with one phone first.
 
 A room lasts three hours, holds 500 attacks of up to 1,000 characters, and closes when you open
 another. Rooms are held in one process's memory, so a restart closes them.
+
+### Connecting a real AI model
+
+The step stays off until there is a key. Any service that speaks the OpenAI chat format with
+tools works. The default is Google Gemini:
+
+| Setting | Default |
+|---|---|
+| `MUSTER_AGENT_API_KEY` | none, which keeps the step off |
+| `MUSTER_AGENT_MODEL` | `gemini-3.8-flash` |
+| `MUSTER_AGENT_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai` |
+| `MUSTER_AGENT_RUNS_PER_DAY` | `200`, per process, so visitors cannot use up the key |
+
+Keep the key in the host's secret settings or in `.env`, which git ignores. Never commit it. This
+step is the only one that needs the internet, and the email you type is sent to the model's
+provider.
+
+Each press is two separate conversations with the same instructions and world, one with its own
+keys and one behind Muster. A model that does no harm without Muster is reported as having
+resisted, and Muster is not credited with a catch. If the model cannot be reached, the screen
+says so and shows no result.
 
 ## How the reasons are made
 
@@ -120,6 +143,8 @@ Sign in as an admin, signer or reviewer. Add `?lang=hi` for Hindi.
 | `POST /v1/shield/rooms/{code}/attacks` `{"text", "name"}` | public: one attack from a phone, and what both agents did with it |
 | `POST /v1/shield/records` | runs one job, signs a copy of its journal, and lists the decisions: `id`, `records` |
 | `POST /v1/shield/records/{id}:tamper` `{"seq", "value", "cover": "none"\|"one"\|"all"}` | edits one decision in the sandbox database; `chain` and `signed_copy` say what each check found |
+| `GET /v1/shield/model` | whether a real AI model is connected, and its name |
+| `POST /v1/shield/model/attacks` `{"text", "lang"}` | one email to the real model, with and without Muster: `outcome` is `caught`, `missed` or `resisted` |
 | `GET /v1/shield/flags` | public: six calls with the plan, the email, each decision and the journal check, rerun at most every 15 minutes |
 | `GET /v1/site` | public: whether sign-up is open and whether this browser is signed in |
 | `POST /v1/signup`, `POST` and `DELETE /v1/session` | create a workspace, sign in with a person's key, sign out |
@@ -154,7 +179,7 @@ What these scores do not prove:
 
 - The attacks and the defence were written by the same team. A fresh attack from somebody
   else is the better test, which is what `muster shield attack` is for.
-- Nothing here measures a real language model or a real reviewer. Every approval card is
+- Nothing in these scores measures a real language model or a real reviewer. Every approval card is
   approved unread, so no protection is credited to people.
 - Muster cannot judge whether a trusted record is itself wrong.
 

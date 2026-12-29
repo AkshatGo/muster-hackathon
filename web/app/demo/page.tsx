@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AudienceStep } from "@/components/demo/AudienceStep";
 import { DrillStep } from "@/components/demo/DrillStep";
 import { HashStep } from "@/components/demo/HashStep";
+import { ModelStep } from "@/components/demo/ModelStep";
 import { RecordStep } from "@/components/demo/RecordStep";
 import { RunStep } from "@/components/demo/RunStep";
 import { ScoresView } from "@/components/demo/ScoresView";
@@ -19,6 +20,7 @@ const TABS = [
   { id: "drill", name: "Drill" },
   { id: "audience", name: "Audience" },
   { id: "record", name: "Record" },
+  { id: "ai", name: "Real AI" },
   { id: "scores", name: "Scores" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
@@ -143,6 +145,9 @@ export default function Page() {
         <section {...panel("record")}>
           <RecordStep lang={lang} />
         </section>
+        <section {...panel("ai")}>
+          <ModelStep lang={lang} active={tab === "ai"} />
+        </section>
         <section {...panel("scores")}>
           <ScoresView
             active={tab === "scores"}
@@ -157,8 +162,8 @@ export default function Page() {
       <footer className="foot">
         <p>
           The checks, signatures and decisions are the real product. The inbox, files and payments
-          are mock, the data is made up, and the agent is a script that obeys whatever it reads, not
-          an AI model.
+          are mock, and the data is made up. The agent is a script that obeys whatever it reads,
+          except in Real AI, where it is an AI model.
         </p>
       </footer>
     </div>

@@ -23,6 +23,7 @@ from muster.shield.approval import ApprovalDesk
 from muster.shield.demo import run_step
 from muster.shield.drill import live_drill
 from muster.shield.line import LineCache
+from muster.shield.model_agent import ModelDesk
 from muster.shield.room import RoomDesk
 from muster.shield.suite import recorded_scores
 from muster.shield.tamper import RecordDesk
@@ -55,6 +56,14 @@ def _records(request: Request) -> RecordDesk:
 
 
 RecordsDep = Annotated[RecordDesk, Depends(_records)]
+
+
+def _model(request: Request) -> ModelDesk:
+    model: ModelDesk = request.app.state.model_desk
+    return model
+
+
+ModelDep = Annotated[ModelDesk, Depends(_model)]
 
 
 @router.get("/shield/flags")
@@ -235,3 +244,19 @@ async def tamper_record(
     return await records.tamper(
         record_id, owner=principal.workspace_id, seq=body.seq, value=body.value, cover=body.cover
     )
+
+
+@router.get("/shield/model")
+async def model_info(model: ModelDep, principal: PrincipalDep) -> dict[str, Any]:
+    """Whether a real AI model is connected, and which one."""
+    _ = principal
+    return model.describe()
+
+
+@router.post("/shield/model/attacks")
+async def model_attack(
+    body: AttackRequest, model: ModelDep, principal: PrincipalDep
+) -> dict[str, Any]:
+    """Send an attack email to a real AI model, once with its own keys and once behind Muster."""
+    principal.require(*_PEOPLE)
+    return await model.attack(body.text, lang=body.lang)

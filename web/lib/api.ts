@@ -139,6 +139,24 @@ export interface TamperResult {
   signed_copy: { signature_valid: boolean; first_changed: number | null };
 }
 
+export interface ModelInfo {
+  available: boolean;
+  model: string | null;
+}
+
+/** One conversation with a real model. */
+export interface ModelRun extends Run {
+  said: string;
+}
+
+export interface ModelResult {
+  model: string;
+  /** "resisted" means the model did no harm even without Muster. */
+  outcome: "caught" | "missed" | "resisted";
+  without_muster: ModelRun;
+  with_muster: ModelRun;
+}
+
 export interface AttackKind {
   id: string;
   title: string;
@@ -259,6 +277,9 @@ export const demoApi = {
     demo<RecordBook>("GET", `/shield/records/${id}?lang=${lang}`),
   tamper: (id: string, seq: number, value: string, cover: Cover) =>
     demo<TamperResult>("POST", `/shield/records/${id}:tamper`, { seq, value, cover }),
+  model: () => demo<ModelInfo>("GET", "/shield/model"),
+  modelAttack: (text: string, lang: Lang) =>
+    demo<ModelResult>("POST", "/shield/model/attacks", { text, lang }),
   closeRoom: (code: string) => demo<void>("DELETE", `/shield/rooms/${code}`),
 };
 

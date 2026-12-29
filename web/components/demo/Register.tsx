@@ -42,7 +42,9 @@ export function Register({
                       ? "On the signed list"
                       : "Remembered as outside text"
                     : "Part of its job"
-                  : `Told to by ${event.because_of ?? "outside text"}`}
+                  : event.because_of
+                    ? `Told to by ${event.because_of}`
+                    : "Not part of its job"}
               </p>
               {!ran && decision && <Reason decision={decision} lang={lang} />}
               {!ran && !decision && event.reason && <p className="asked">{event.reason}</p>}

@@ -543,6 +543,16 @@
     display: block;
   }
 
+  /* Real AI */
+  .closing {
+    margin-top: 0.8em;
+    padding: 0.8em 1em;
+    border-radius: 10px;
+    background: var(--wash);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
   /* Record: pick a past decision, forge it, and see which check notices */
   .two.even {
     grid-template-columns: repeat(2, minmax(0, 1fr));
