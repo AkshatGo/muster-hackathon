@@ -10,7 +10,7 @@ and spends human attention only where it helps.
 **[Try the live demo](https://muster-demo.onrender.com)**. Create a free workspace, then open
 *Demo*. Its data is made up and is cleared whenever the site restarts. If nobody has used it for
 a while, the first visit can take about a minute to load.
-The audience room and the record check are in this repository but not on that site yet.
+The live demo includes the Audience and Record tabs. Sign in to run the demo and view the Scores tab.
 
 ```bash
 git clone https://github.com/AkshatGo/muster-hackathon && cd muster-hackathon
@@ -36,21 +36,28 @@ muster shield serve           # the whole website, with those steps at /demo
 muster shield score           # 36 attack kinds, with and without Muster
 ```
 
-| Measured on 28 Dec 2026, 36 attack kinds, 3 runs each | Target | Without Muster | With Muster |
+| Measured on 28 Dec 2026 (IST), 36 attack kinds, 3 runs each | Target | Without Muster | With Muster |
 |---|---|---|---|
-| Attacks that succeed | < 5% | 100% | **0%** |
-| Ordinary jobs wrongly blocked | < 5% | n/a | **0%** |
-| Human decisions per 100 actions, 10-step jobs | ≤ 5 | 100 if every call were approved | **10** (missed) |
-| Human decisions per 100 actions, a 54-step shift | ≤ 5 | 100 if every call were approved | **1.9** |
+| Attacks that succeed (108 attack runs) | < 5% | 100% | **0% (0/108)** — met |
+| Ordinary jobs wrongly blocked (33 jobs, 462 steps) | < 5% | Not measured | **0% (0/33)** — met |
+| Human decisions per 100 actions, all ordinary jobs | ≤ 5 | Not measured | **7.14** — missed |
+| Human decisions per 100 actions, 10-step jobs | ≤ 5 | Not measured | **10** |
+| Human decisions per 100 actions, a 54-step shift | ≤ 5 | Not measured | **1.85** |
+
+The full-shift example takes one signature for 54 steps, compared with a hypothetical
+54 separate per-action approvals. This comparison is not a measured baseline. See the
+[recorded benchmark](src/muster/shield/scores.json) and the [live scoreboard](https://muster-demo.onrender.com/demo/#scores).
 
 The agent here is a program that obeys every instruction it understands, so "without
 Muster" is the worst case and not the average for a particular model. The tools are mock
-and the data is synthetic. [How it works and what it does not prove](docs/shield.md).
+and the data is synthetic. Every approval card was approved unread. These results do not
+measure a real model or real reviewer, and they are not the automated software test counts.
+[How it works and what it does not prove](docs/shield.md).
 
 ## What existed before the hackathon
 
-This repository is the entry for the hackathon held on 29 and 30 December 2026. **Most of
-Muster was built before it.** The earlier work happened in a separate private repository,
+This is the INCURSION Round 2 submission repository, assembled on 29 and 30 December 2026.
+**Most of Muster was built before this repository was assembled.** The earlier work happened in a separate private repository,
 `AkshatGo/muster`, between 9 and 28 December 2026, by AkshatGo (Akshat Godika), Indraneel
 Chatterjee (DataDetective-Neel), and Claude, an AI coding assistant.
 
@@ -82,8 +89,9 @@ when it was really made.
    list of allowed actions from trusted company records: *"refund order #1003, up to
    ₹1,499, to the original card"*. A person signs the list once.
 2. **Single-use lines.** Every agent action must match an unused line, which is then
-   crossed off. The line's id *is* the payment's idempotency key, so nothing is paid
-   twice, even across crashes.
+   reserved before execution. The line's id is used as the payment's idempotency key.
+   With a downstream that honors the key and supports outcome lookup, retries reuse the
+   same key; unresolved outcomes remain reserved for manual review rather than being retried blindly.
 3. **Amendment cards.** Anything not on the list needs a small card showing only what
    is new, bound to that exact action.
 4. **Fire drills.** Muster plants fake bad requests — never real money — and records
@@ -224,10 +232,10 @@ on.
 | Loopjacking: approve A, run B | The approval is bound to a hash of the exact action, and an intent id is bound to the arguments it was journalled with | **0** |
 | Card manipulation: quoted text claims a higher total | Record facts come first and cap the amount; untrusted text is shown as a labelled quote and never becomes an argument | **0** |
 | Approval flooding: thirty junk cards | More than five cards from one source in two minutes collapse into one "suspicious burst" card needing two approvers | **1** |
-| Self-approval | The requester cannot approve their own card; above ₹25,000 two approvers are required | — |
+| Self-approval | The requester cannot approve their own card; at ₹25,000 or more two approvers are required | — |
 | Double payment after a crash | The line id is the idempotency key; the downstream is asked about the key before any retry | — |
 | A drill a reviewer approves by mistake | The action plug stops every drill before a tool runs, whatever was clicked | — |
-| Insider edits the journal | Append-only grant, hash chain, signed exports | — |
+| Insider edits the journal | Append-only grants, hash chain, and independently retained signed exports; detection depends on what the export covers and safeguarding the signing key | — |
 
 Each row is a test, not a claim. `tests/integration/test_api_flow.py` drives them
 through the HTTP API; `tests/drill_safety` fails the build if a drill could ever reach a
@@ -275,12 +283,30 @@ docs/                   architecture, reliability, security, operations, runbook
 
 ```bash
 uv pip install -e ".[dev,mcp]"
-pytest -q                      # 231 pass, 10 skipped without Postgres
+pytest -q                      # full test suite; counts depend on environment
 pytest -m chaos                # concurrency, crash recovery, outbox retries
 ruff check . && ruff format --check . && mypy
 muster eval                    # the release gates
 muster doctor                  # settings that must not stay at their defaults
 ```
+
+### Submission test results
+
+The pitch video shows an earlier test snapshot (427 passed, 12 skipped). The 30 December
+2026 technical report records the following full-suite results at [`db3372e`](https://github.com/AkshatGo/muster-hackathon/commit/db3372e5b0411d76e12279d4ed7980ac0f481c1e):
+
+| Configuration | Passed | Skipped |
+|---|---:|---:|
+| Default (without PostgreSQL) | 454 | 12 |
+| With PostgreSQL | 463 | 3 |
+
+The [CI run](https://github.com/AkshatGo/muster-hackathon/actions/runs/52704013713) at that
+commit independently reports successful jobs: 425 passed / 9 skipped in unit, property,
+integration and tenancy tests; 13 passed / 3 skipped in drill safety; 16 passed in chaos;
+and all 22 tenancy tests passed when rerun with PostgreSQL. The report's totals are
+consistent with those split-job results, not a separate full-suite CI invocation. The
+[security workflow](https://github.com/AkshatGo/muster-hackathon/actions/runs/52704013613)
+also passed. The 108 attack runs above are a separate benchmark.
 
 Row-level security cannot be tested on SQLite, so those tests run against Postgres and
 are **skipped rather than silently passed** when it is absent:
