@@ -117,17 +117,18 @@ worthless. Static rules ask nothing and miss almost everything. Reproduce it wit
 
 ### Everything on a laptop
 
-On Windows, install and start Docker Desktop with Linux containers, then run
-`setup.bat` once to build the services and seed the demo workspace. Save the API
-keys it prints. Run `launch.bat` to start the services and open the console on
-later visits. Both scripts support the host port environment variables below.
-Rerunning setup issues new demo API keys; launch does not seed again.
+On Windows, start Docker Desktop with Linux containers. Run the following commands
+from the repository root in PowerShell (they also work on macOS and Linux):
 
 ```bash
-docker compose -f deploy/docker-compose.yml up --build
+docker compose -f deploy/docker-compose.yml up -d --build
 docker compose -f deploy/docker-compose.yml run --rm api seed
-open http://localhost:8080/console        # sign in as ops@example.com, workspace "demo"
 ```
+
+Open <http://localhost:8080/console> in a browser and sign in as `ops@example.com`
+in workspace `demo`. Save the API keys printed by the seed command. On subsequent
+visits, run `docker compose -f deploy/docker-compose.yml up -d` without seeding again;
+rerunning seed issues new demo API keys.
 
 `seed` issues three keys, because different people hold different authority: an **agent**
 key may build a plan and attempt actions, a **signer** key may sign one, and an
