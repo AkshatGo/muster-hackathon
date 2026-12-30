@@ -5,6 +5,8 @@
 Everyone is building more approval gates for AI agents. Muster proves the gates work,
 and spends human attention only where it helps.
 
+**[Watch the Round 2 pitch video](https://drive.google.com/file/d/10te3wzMCYefC5q_FljJibD_8LTOkuRc1/view?usp=drivesdk)** (4:50).
+
 **[Try the live demo](https://muster-demo.onrender.com)**. Create a free workspace, then open
 *Demo*. Its data is made up and is cleared whenever the site restarts. If nobody has used it for
 a while, the first visit can take about a minute to load.
