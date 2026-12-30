@@ -54,32 +54,8 @@ and the data is synthetic. Every approval card was approved unread. These result
 measure a real model or real reviewer, and they are not the automated software test counts.
 [How it works and what it does not prove](docs/shield.md).
 
-## What existed before the hackathon
-
-This is the INCURSION Round 2 submission repository, assembled on 29 and 30 December 2026.
-**Most of Muster was built before this repository was assembled.** The earlier work happened in a separate private repository,
-`AkshatGo/muster`, between 9 and 28 December 2026, by AkshatGo (Akshat Godika), Indraneel
-Chatterjee (DataDetective-Neel), and Claude, an AI coding assistant.
-
-All times are India time, taken from the commits in that repository.
-
-| Built before 29 December 2026 | When |
-|---|---|
-| The gateway: signed work orders, single-use lines, approval cards, journal, drills, SDK, console, deployment files | 9 to 20 December |
-| The five-step hijack demo, the 36-kind attack suite and its measured scores | 28 December, 01:26 to 01:39 |
-| The website: home, sign-up, sign-in, workspace and demo screens | 28 December, 20:44 to 22:18 |
-
-The first commit here is a copy of that code as it stood at the end of 28 December
-(commit `ad1bfe6` in the earlier repository).
-
-| Built on 29 December 2026 | When |
-|---|---|
-| 3D scenes and new photos on the home page, made in the earlier repository (commit `917e293`) and copied here in the second commit | 29 December, 01:29 |
-| Audience room: people scan a QR code and attack the agent from their phones, on one shared board | 29 December, in this repository |
-| Record check: rewrite a past decision as an insider, and see which record was changed | 29 December, in this repository |
-
-Everything after the second commit was built in this repository, and each commit's date is
-when it was really made.
+The core of Muster was built from 9 to 28 December 2026. The Audience room and Record check were
+built on 29 December.
 
 ---
 
